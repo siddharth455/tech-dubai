@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/lib/referral_capture.php'; /* influencer ?ref= links — must stay the first line */ ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -59,7 +60,7 @@ career tracks. Dehradun."/>
       "url": "https://careerbuddycollege.com/", 
       "logo": "https://careerbuddycollege.com/assets/images/cbc.logo.png", 
       "description": "Career Buddy College+ offers BSc Nursing, GNM, and Bachelor in 
-Physiotherapy with global career tracks in Germany, Japan, Dubai, China, and Singapore. NAAC 
+Physiotherapy with global career tracks in Germany, Japan, Dubai, Australia, and Singapore. NAAC 
 Graded Institution Partner. Dehradun, Uttarakhand.", 
       "address": { 
         "@type": "PostalAddress", 
@@ -80,7 +81,7 @@ Graded Institution Partner. Dehradun, Uttarakhand.",
       "name": "BSc Nursing (Global Track)", 
       "url": "https://careerbuddycollege.com/#programs", 
       "description": "4-year BSc Nursing program with global healthcare exposure in Dubai, 
-China, Singapore, Germany and Japan. Includes German language training, IELTS preparation, 
+Australia, Singapore, Germany and Japan. Includes German language training, IELTS preparation, 
 and international clinical practice.", 
       "provider": { "@type": "CollegeOrUniversity", "name": "Career Buddy College+", "url": 
 "https://careerbuddycollege.com/" }, 
@@ -92,7 +93,7 @@ and international clinical practice.",
       "@type": "Course", 
       "name": "General Nursing and Midwifery — GNM (Global Track)", 
       "url": "https://careerbuddycollege.com/#programs", 
-      "description": "3-year GNM program with global healthcare exposure in Dubai, China, 
+      "description": "3-year GNM program with global healthcare exposure in Dubai, Australia, 
 Japan and Germany. Includes German language training and IELTS preparation.", 
       "provider": { "@type": "CollegeOrUniversity", "name": "Career Buddy College+", "url": 
 "https://careerbuddycollege.com/" }, 
@@ -106,7 +107,7 @@ Japan and Germany. Includes German language training and IELTS preparation.",
       "@type": "Course", 
       "name": "Bachelor in Physiotherapy (Global Track)", 
       "url": "https://careerbuddycollege.com/#programs", 
-      "description": "4-year Physiotherapy program with clinical exposure in Dubai, China, 
+      "description": "4-year Physiotherapy program with clinical exposure in Dubai, 
 Japan and Germany. Includes Australia career track preparation and German language training 
 A1 to B2.", 
       "provider": { "@type": "CollegeOrUniversity", "name": "Career Buddy College+", "url": 
@@ -154,7 +155,7 @@ A1 to B2.",
         <a href="https://ai.careerbuddycollege.com/" class="nav-link">AI Buddy</a>
       </nav>
       
-      <a href="#apply" class="btn btn-primary btn-nav">Apply Now</a>
+      <a href="application.php" class="btn btn-primary btn-nav">Apply Now</a>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
         <span></span><span></span><span></span>
       </button>
@@ -550,7 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="why-card reveal-up">
           <div class="why-num">02</div>
           <h3>Live Global Healthcare Exposure</h3>
-          <p>Get hands-on experience in international hospitals across Dubai, China, Japan, and Germany from year one.</p>
+          <p>Get hands-on experience in international hospitals across Dubai, Australia, Japan, and Germany from year one.</p>
         </div>
         <div class="why-card reveal-up">
           <div class="why-num">03</div>
@@ -592,7 +593,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="faq-item">
           <button class="faq-question" aria-expanded="false"><span>What is the Global Track in BSc Nursing?</span><span class="faq-icon">+</span></button>
-          <div class="faq-answer"><p>The Global Track includes real practice in Dubai, China, Singapore,Japan/Germany hospitals, AI in Healthcare practice in China, German language classes, IELTS preparation, and international clinical practice.</p></div>
+          <div class="faq-answer"><p>The Global Track includes real practice in Dubai, Australia/Singapore and Japan/Germany hospitals, AI in Healthcare practice in Japan, German language classes, IELTS preparation, and international clinical practice.</p></div>
         </div>
         <div class="faq-item">
           <button class="faq-question" aria-expanded="false"><span>What international placements are available?</span><span class="faq-icon">+</span></button>
@@ -602,50 +603,6 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
   </section>
 
-  <!-- Contact Form -->
-    <main class="cta-page-shell">
-    <section class="cta-contact-section" id="contact">
-      <div class="cta-container">
-        <div class="cta-contact-grid">
-          <article class="cta-contact-info cta-reveal-up">
-            <span class="cta-section-label">Get In Touch</span>
-            <h2 class="cta-section-title">Ready to Join the <span class="text-accent">2027 Cohort?</span></h2>
-            <p class="cta-section-desc">Take the first step. Our admissions team is ready to guide you through the process.</p>
-
-            <div class="cta-contact-details">
-              <div class="cta-contact-item">
-                <span>📧</span>
-                <div>
-                  <strong>Email</strong>
-                  <span>admissions@careerbuddycollege.com</span>
-                </div>
-              </div>
-              <div class="cta-contact-item">
-                <span>📞</span>
-                <div>
-                  <strong>Phone</strong>
-                  <span>+91 7456000100</span>
-                </div>
-              </div>
-              <div class="cta-contact-item">
-                <span>📍</span>
-                <div>
-                  <strong>Campus</strong>
-                  <span>Chakrata Road, Jhajra, Dehradun, Uttarakhand, 248007</span>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <div class="cta-contact-form cta-reveal-up" id="apply">
-            <span id="ee-form-36">
-              <script src="https://eeconfigstaticfiles.blob.core.windows.net/staticfiles/applyadmission.gnc/ee-form-widget/form-36/widget.js"></script>
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
 
   <!-- External JS -->
   <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
@@ -660,7 +617,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     
                 </div>
                 <div class="footer-links-wrapper">
-                    <div class="footer-links"><h4>Programs</h4><a href="#programs">Bsc Nursing</a><a href="#programs">Physiotherapy</a><a href="#programs">GNM</a><a href="#apply">Apply Now</a></div>
+                    <div class="footer-links"><h4>Programs</h4><a href="#programs">Bsc Nursing</a><a href="#programs">Physiotherapy</a><a href="#programs">GNM</a><a href="application.php">Apply Now</a></div>
                     <div class="footer-links"><h4>Company</h4><a href="#why-us">About</a><a href="#testimonials">Stories</a><a href="#faq">FAQ</a></div>
                     <div class="footer-links"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
                 </div>

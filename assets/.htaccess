@@ -1,0 +1,10 @@
+# Self-hosted AI files for the CBCAT proctoring (assets/vendor/mediapipe, assets/models)
+AddType application/wasm .wasm
+AddType application/octet-stream .tflite .task
+
+<IfModule mod_expires.c>
+  <FilesMatch "\.(wasm|tflite|task|mjs)$">
+    ExpiresActive On
+    ExpiresDefault "access plus 30 days"
+  </FilesMatch>
+</IfModule>

@@ -13,7 +13,7 @@
  */
 
 // Featured mentors on the homepage teaser (subset — full roster lives in mentors.php).
-// track values: dubai | china | singapore | japan-germany  (drives card color + links to mentors.php filter)
+// track values: dubai | australia | singapore | japan-germany  (drives card color + links to mentors.php filter)
 $featuredMentors = [
     [
         'name'        => 'Dr. Anjali Menon',
@@ -24,10 +24,10 @@ $featuredMentors = [
     ],
     [
         'name'        => 'Wei Zhang',
-        'designation' => 'PT, DPT — AI & Rehabilitation Mentor, China Track',
+        'designation' => 'PT, DPT — AI & Rehabilitation Mentor, Australia Track',
         'photo'       => 'assets/images/mentors/wei-zhang.jpg',
         'specialty'   => 'Specialist in AI-assisted diagnosis & robotic rehab',
-        'track'       => 'china',
+        'track'       => 'australia',
     ],
     [
         'name'        => 'Sarah Lim',
@@ -47,7 +47,7 @@ $featuredMentors = [
 
 $trackLabel = [
     'dubai'         => 'Dubai Track',
-    'china'         => 'China Track',
+    'australia'     => 'Australia Track',
     'singapore'     => 'Singapore Track',
     'japan-germany' => 'Germany/Japan Track',
 ];
@@ -79,7 +79,7 @@ $trackLabel = [
     border: 3px solid #f1f5f9;
 }
 .mnt-teaser-card[data-track="dubai"]         { border-top: 3px solid #a78bfa; }
-.mnt-teaser-card[data-track="china"]         { border-top: 3px solid #22d3ee; }
+.mnt-teaser-card[data-track="australia"]         { border-top: 3px solid #22d3ee; }
 .mnt-teaser-card[data-track="singapore"]     { border-top: 3px solid #4ade80; }
 .mnt-teaser-card[data-track="japan-germany"] { border-top: 3px solid #fb923c; }
 .mnt-teaser-name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: #111827; margin: 0 0 4px; }
@@ -106,7 +106,7 @@ $trackLabel = [
             <span class="section-label">Learn From The Best</span>
             <h2 class="section-title" style="color:#000;">Meet Your <span class="gradient-text">Mentors</span></h2>
             <p class="section-desc text-center">
-                Real practitioners from Dubai, China, Singapore, Germany & Japan — guiding you 1:1, not just teaching from a textbook.
+                Real practitioners from Dubai, Australia, Singapore, Germany & Japan — guiding you 1:1, not just teaching from a textbook.
             </p>
         </div>
 

@@ -1,4 +1,8 @@
-User-agent: * 
-Allow: / 
- 
-Sitemap: https://careerbuddycollege.com/sitemap.xml 
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /partner/
+Disallow: /api/
+Disallow: /offer-letter.php
+
+Sitemap: https://careerbuddycollege.com/sitemap.xml
