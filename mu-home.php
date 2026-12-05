@@ -29,7 +29,7 @@ $mu = [
 
 $muFlags = [
     'ae' => ['assets/images/flag-ae.svg', 'UAE'],
-    'cn' => ['assets/images/flag-cn.svg', 'China'],
+    'au' => ['assets/images/flag-au.svg', 'Australia'],
     'sg' => ['assets/images/singapore-flag.jpeg', 'Singapore'],
     'jp' => ['assets/images/jp-flag.jpg', 'Japan'],
     'de' => ['assets/images/flag-de.svg', 'Germany'],
@@ -48,16 +48,16 @@ $muPrograms = [
     [
         'cat' => 'nursing', 'chip' => 'Most Popular',
         'pre' => 'BSc in', 'name' => 'Nursing (Global Track)',
-        'desc' => 'Master global healthcare practices with real practice in Dubai, China, Japan & Germany hospitals and international certifications built for top global healthcare roles.',
+        'desc' => 'Master global healthcare practices with real practice in Dubai, Australia, Japan & Germany hospitals and international certifications built for top global healthcare roles.',
         'video' => mu_vid('6130120', 'hd_1280_720_30fps'), 'poster' => mu_thumb('6130120'),
         'info' => ['Format' => 'On Campus · Full Time', 'Eligibility' => '10+2 with PCB & English, min. 50% in PCB', 'Duration' => '4 Years', 'Fees' => '₹22.50 Lakhs'],
         'salary' => '₹18–35 LPA', 'partners' => '100+',
-        'tags' => ['AI in Healthcare Practice in China', 'German Language Classes', 'International Clinical Practice', 'IELTS Classes'],
+        'tags' => ['AI in Healthcare Practice in Japan', 'German Language Classes', 'International Clinical Practice', 'IELTS Classes'],
     ],
     [
         'cat' => 'nursing', 'chip' => '',
         'pre' => 'General Nursing &', 'name' => 'Midwifery — GNM (Global Track)',
-        'desc' => 'Master global healthcare practices with real practice in Dubai, China, Japan/Germany hospitals and international certifications built for top global healthcare roles.',
+        'desc' => 'Master global healthcare practices with real practice in Dubai, Australia, Japan/Germany hospitals and international certifications built for top global healthcare roles.',
         'video' => mu_vid('6130024', 'hd_1280_720_30fps'), 'poster' => mu_thumb('6130024'),
         'info' => ['Format' => 'On Campus · Full Time', 'Eligibility' => '10+2 in any stream, min. 50% aggregate', 'Duration' => '3 Years', 'Fees' => '₹14.50 Lakhs'],
         'salary' => '₹15–30 LPA', 'partners' => '100+',
@@ -66,11 +66,11 @@ $muPrograms = [
     [
         'cat' => 'physio', 'chip' => '',
         'pre' => 'Bachelor in', 'name' => 'Physiotherapy (Global Track)',
-        'desc' => 'Master global physiotherapy practices with practice in Dubai, China, Japan/Germany hospitals and Australian global entrance examination preparation.',
+        'desc' => 'Master global physiotherapy practices with practice in Dubai, Japan/Germany hospitals and Australian global entrance examination preparation.',
         'video' => mu_vid('6130223', 'hd_1280_720_30fps'), 'poster' => mu_thumb('6130223'),
         'info' => ['Format' => 'On Campus · Full Time', 'Eligibility' => '10+2 with PCB & English, min. 50% in PCB', 'Duration' => '4 Years', 'Fees' => '₹18.50 Lakhs'],
         'salary' => '₹20–40 LPA', 'partners' => '80+',
-        'tags' => ['Dubai Clinical Exposure Pathway', 'China AI & Smart Rehabilitation', 'Australia Career Track Preparation', 'German Language Training (A1–B2)'],
+        'tags' => ['Dubai Clinical Exposure Pathway', 'Japan AI & Smart Rehabilitation', 'Australia Career Track Preparation', 'German Language Training (A1–B2)'],
     ],
 ];
 
@@ -83,17 +83,17 @@ $muTracks = [
         'img' => 'assets/images/dubai-design.jpeg', 'video' => mu_vid('6130037', 'hd_1280_720_30fps'),
     ],
     [
-        'year' => '2nd Year', 'flags' => ['cn'], 'tag' => 'China/Japan Track',
+        'year' => '2nd Year', 'flags' => ['jp'], 'tag' => 'Japan Track',
         'h' => 'See How AI Is', 'em' => 'Transforming Healthcare',
         'p' => "Experience AI-assisted diagnosis, patient monitoring and robotic rehabilitation in one of the world's leading innovation hubs.",
-        'list' => ['AI in diagnosis, monitoring & treatment planning', 'Visits to advanced healthcare & innovation centres', 'Introduction to robotic rehabilitation systems', 'Chinese culture, education & technology'],
-        'img' => 'assets/images/china.jpg', 'video' => mu_vid('6130223', 'hd_1280_720_30fps'),
+        'list' => ['AI in diagnosis, monitoring & treatment planning', 'Visits to advanced healthcare & innovation centres', 'Introduction to robotic rehabilitation systems', 'Japanese culture, education & technology'],
+        'img' => 'assets/images/lab-6.jpg', 'video' => mu_vid('6130223', 'hd_1280_720_30fps'),
     ],
     [
-        'year' => '3rd Year', 'flags' => ['sg'], 'tag' => 'Singapore/Germany Track',
+        'year' => '3rd Year', 'flags' => ['au', 'sg'], 'tag' => 'Australia / Singapore Track',
         'h' => 'Learn From One of the', 'em' => 'Best Health Systems',
         'p' => 'High standards, excellent patient outcomes, advanced infrastructure and a strong focus on preventive care.',
-        'list' => ["Singapore's healthcare delivery model", 'Evidence-based clinical practice', 'Digital health & electronic medical records', 'Elderly care & rehabilitation services'],
+        'list' => ["Australia & Singapore's healthcare delivery models", 'Evidence-based clinical practice', 'Digital health & electronic medical records', 'Elderly care & rehabilitation services'],
         'img' => 'assets/images/nursing.png', 'video' => mu_vid('6130022', 'hd_1280_720_30fps'),
     ],
     [
@@ -115,7 +115,7 @@ $muHandsOn = [
     [
         'tag' => 'Simulation Labs', 'h' => 'Learn Modern Medicine in', 'em' => 'AR/VR Labs',
         'p' => 'Build confidence before the ward with <b>AR/VR classes</b>, skill labs and robotic rehabilitation systems.',
-        'points' => ['AR/VR classes for advanced healthcare training', 'Robotic rehabilitation on the China Track', 'Mock examinations & practice sessions'],
+        'points' => ['AR/VR classes for advanced healthcare training', 'Robotic rehabilitation on the Japan Track', 'Mock examinations & practice sessions'],
         'video' => mu_vid('6130223', 'hd_1280_720_30fps'),
     ],
     [
@@ -133,7 +133,7 @@ $muTalks = [
 
 $muModel = [
     ['n' => '01', 'b' => 'Global Curriculum', 'l' => 'Designed by global healthcare experts and updated to international standards.',
-     'cards' => [['assets/images/dubai-design.jpeg', 'Dubai Track', 'International care standards'], ['assets/images/china.jpg', 'China Track', 'AI in healthcare'], ['assets/images/nursing.png', 'Singapore Track', 'Evidence-based practice']]],
+     'cards' => [['assets/images/dubai-design.jpeg', 'Dubai Track', 'International care standards'], ['assets/images/lab-6.jpg', 'Japan Track', 'AI in healthcare'], ['assets/images/nursing.png', 'Australia / Singapore Track', 'Evidence-based practice']]],
     ['n' => '02', 'b' => 'Clinical Exposure', 'l' => 'Hands-on practice in skill labs and international hospitals from year one.',
      'cards' => [['assets/images/lab-2.jpg', 'Skill Labs', 'Practice before the ward'], ['assets/images/lab-4.jpg', 'Simulation', 'AR/VR training'], ['assets/images/4.webp', 'Hospital Rotations', '100+ partners']]],
     ['n' => '03', 'b' => '1:1 Mentorship', 'l' => 'Weekly one-on-one sessions with experienced healthcare professionals.',
@@ -161,7 +161,7 @@ $muFaculty = [
      'people' => [
         [mu_photo('4173239'), 'Dr. Thomas Keller', 'Visiting Professor',     'University Hospital, Germany'],
         [mu_photo('3714743'), 'Dr. Aisha Rahman',  'Nursing Director',       'Leading Hospital, Dubai'],
-        [mu_photo('6749778'), 'Dr. Mei Lin',       'Rehabilitation Expert',  'Smart Rehab Centre, China'],
+        [mu_photo('6749778'), 'Dr. Mei Lin',       'Rehabilitation Expert',  'Smart Rehab Centre, Australia'],
         [mu_photo('5215024'), 'Dr. Sophie Tan',    'Digital Health Advisor', 'Healthcare Group, Singapore'],
      ]],
 ];
@@ -228,7 +228,7 @@ case 'hero': ?>
         <span>GNM <b>+</b> <i>Japan / Germany Career Track</i></span>
       </div>
       <div class="mu-hero-actions">
-        <a href="#apply" class="mu-btn mu-btn--white">Apply for the 2027 Cohort <span class="mu-btn-arrow"><?= mu_arrow_svg() ?></span></a>
+        <a href="application.php" class="mu-btn mu-btn--white">Apply for the 2027 Cohort <span class="mu-btn-arrow"><?= mu_arrow_svg() ?></span></a>
       </div>
       <dl class="mu-hero-stats">
         <div><dt>Students Trained</dt><dd><span data-mu-count="500">500</span>+</dd></div>
@@ -237,10 +237,10 @@ case 'hero': ?>
         <div><dt>Placement Rate</dt><dd><span data-mu-count="96">96</span>%</dd></div>
       </dl>
       <div class="mu-hero-side">
-        <aside class="mu-countdown mu-countdown--compact" data-deadline="2026-12-31T23:59:59+05:30" aria-label="Round 1 admission deadline">
+        <aside class="mu-countdown mu-countdown--compact" data-deadline="2027-01-15T23:59:59+05:30" aria-label="Round 1 admission deadline">
           <div class="mu-cd-top">
             <span class="mu-cd-tag"><span class="mu-live-dot"></span>Round 01 Admissions</span>
-            <span class="mu-cd-date">Till <b>31 Dec 2026</b></span>
+            <span class="mu-cd-date">Till <b>15 Jan 2027</b></span>
           </div>
           <p class="mu-cd-title">Applications closing soon for <em>CBCAT</em> 2027-28</p>
           <div class="mu-cd-row">
@@ -250,7 +250,7 @@ case 'hero': ?>
               <div><b data-cd="m">00</b><small>Min</small></div>
               <div><b data-cd="s">00</b><small>Sec</small></div>
             </div>
-            <a href="#apply" class="mu-cd-apply" aria-label="Apply before the deadline"><?= mu_arrow_svg() ?></a>
+            <a href="application.php" class="mu-cd-apply" aria-label="Apply before the deadline"><?= mu_arrow_svg() ?></a>
           </div>
         </aside>
         <!-- Campus video: small card here, grows to fill the hero as you scroll (mastersunion.org style) -->
@@ -300,8 +300,8 @@ case 'bento': ?>
           <div class="mu-stat-logos"><?php foreach ($muLogos as $l): ?><span><img src="<?= mu_e($l[0]) ?>" alt="<?= mu_e($l[1]) ?>" loading="lazy"></span><?php endforeach; ?></div>
         </div>
         <div class="mu-stat mu-stat--row is-wide" style="--rows:10;--cols:2">
-          <div><h3 class="mu-stat-num"><span data-mu-count="5">5</span></h3><p class="mu-stat-label">Countries</p><p class="mu-stat-text">of healthcare exposure in one degree</p></div>
-          <div class="mu-stat-countries"><?php foreach ($muFlags as $f): ?><span><img src="<?= mu_e($f[0]) ?>" alt="" loading="lazy"><?= mu_e($f[1]) ?></span><?php endforeach; ?></div>
+          <div><h3 class="mu-stat-num"><span data-mu-count="3">3</span></h3><p class="mu-stat-label">Countries</p><p class="mu-stat-text">of healthcare exposure in one degree</p></div>
+          <div class="mu-stat-countries"><?php foreach ([['ae'], ['au', 'sg'], ['jp', 'de']] as $grp): ?><span><?php foreach ($grp as $k): ?><img src="<?= mu_e($muFlags[$k][0]) ?>" alt="" loading="lazy"><?php endforeach; ?><?= mu_e(implode(' / ', array_map(fn($k) => $muFlags[$k][1], $grp))) ?></span><?php endforeach; ?></div>
         </div>
         <div class="mu-stat is-wide" style="--rows:9">
           <div><h3 class="mu-stat-num"><span data-mu-count="96">96</span>%</h3><p class="mu-stat-label">Placement Rate</p><p class="mu-stat-text">across our cohorts</p></div>
@@ -309,7 +309,7 @@ case 'bento': ?>
         <div class="mu-stat is-wide" style="--rows:16">
           <div><h3 class="mu-stat-num"><span data-mu-count="4">4</span></h3><p class="mu-stat-label">International Tracks</p><p class="mu-stat-text">one in every year of study</p></div>
           <ul class="mu-stat-list">
-            <li><?= mu_flags(['ae']) ?> Dubai</li><li><?= mu_flags(['cn']) ?> China</li><li><?= mu_flags(['sg']) ?> Singapore</li><li><?= mu_flags(['jp', 'de']) ?> Japan / Germany</li>
+            <li><?= mu_flags(['ae']) ?> Dubai</li><li><?= mu_flags(['au']) ?> Australia</li><li><?= mu_flags(['jp']) ?> Japan</li><li><?= mu_flags(['de']) ?> Germany</li>
           </ul>
         </div>
         <div class="mu-stat is-wide" style="--rows:10;--cols:3">
@@ -325,15 +325,15 @@ case 'bento': ?>
 case 'events':
     $tabs = [
         'admissions' => ['label' => 'Admissions', 'cards' => [
-            ['img' => 'assets/images/lab-2.jpg', 'tags' => ['On Campus', '4 Years'], 'title' => 'BSc in Nursing (Global Track)', 'status' => 'Applications Open · 2027 Cohort', 'link' => '#apply', 'cta' => 'Apply Now'],
-            ['img' => 'assets/images/lab-4.jpg', 'tags' => ['On Campus', '3 Years'], 'title' => 'General Nursing & Midwifery (GNM)', 'status' => 'Applications Open · 2027 Cohort', 'link' => '#apply', 'cta' => 'Apply Now'],
-            ['img' => 'assets/images/lab-8.jpg', 'tags' => ['On Campus', '4 Years'], 'title' => 'Bachelor in Physiotherapy (Global Track)', 'status' => 'Applications Open · 2027 Cohort', 'link' => '#apply', 'cta' => 'Apply Now'],
+            ['img' => 'assets/images/lab-2.jpg', 'tags' => ['On Campus', '4 Years'], 'title' => 'BSc in Nursing (Global Track)', 'status' => 'Applications Open · 2027 Cohort', 'link' => 'application.php?program=bsc', 'cta' => 'Apply Now'],
+            ['img' => 'assets/images/lab-4.jpg', 'tags' => ['On Campus', '3 Years'], 'title' => 'General Nursing & Midwifery (GNM)', 'status' => 'Applications Open · 2027 Cohort', 'link' => 'application.php?program=gnm', 'cta' => 'Apply Now'],
+            ['img' => 'assets/images/lab-8.jpg', 'tags' => ['On Campus', '4 Years'], 'title' => 'Bachelor in Physiotherapy (Global Track)', 'status' => 'Applications Open · 2027 Cohort', 'link' => 'application.php?program=bpt', 'cta' => 'Apply Now'],
             ['img' => 'assets/images/7.webp', 'tags' => ['Online', '1:1'], 'title' => 'Book a Counselling Session', 'status' => 'Talk to our admissions team', 'link' => 'book-session.php', 'cta' => 'Book Now'],
         ]],
         'tracks' => ['label' => 'Global Tracks', 'cards' => [
             ['img' => 'assets/images/dubai-design.jpeg', 'tags' => ['1st Year', 'Study Tour'], 'title' => 'Dubai Healthcare Track', 'status' => 'International healthcare standards', 'link' => '#curriculum', 'cta' => 'View Track'],
-            ['img' => 'assets/images/china.jpg', 'tags' => ['2nd Year', 'Study Tour'], 'title' => 'China — AI in Healthcare Track', 'status' => 'AI diagnosis & robotic rehab', 'link' => '#curriculum', 'cta' => 'View Track'],
-            ['img' => 'assets/images/nursing.png', 'tags' => ['3rd Year', 'Study Tour'], 'title' => 'Singapore Healthcare Track', 'status' => 'Evidence-based clinical practice', 'link' => '#curriculum', 'cta' => 'View Track'],
+            ['img' => 'assets/images/lab-6.jpg', 'tags' => ['2nd Year', 'Study Tour'], 'title' => 'Japan — AI in Healthcare Track', 'status' => 'AI diagnosis & robotic rehab', 'link' => '#curriculum', 'cta' => 'View Track'],
+            ['img' => 'assets/images/nursing.png', 'tags' => ['3rd Year', 'Study Tour'], 'title' => 'Australia / Singapore Healthcare Track', 'status' => 'Evidence-based clinical practice', 'link' => '#curriculum', 'cta' => 'View Track'],
             ['img' => 'assets/images/germany.webp', 'tags' => ['4th Year', 'Career Track'], 'title' => 'Japan / Germany Career Track', 'status' => 'Language, licensing & placement', 'link' => '#curriculum', 'cta' => 'View Track'],
         ]],
         'campus' => ['label' => 'Campus Life', 'cards' => [
@@ -401,7 +401,7 @@ case 'programs': ?>
               <div class="mu-pg-flags"><span>Global exposure</span><?= mu_flags(array_keys($muFlags)) ?></div>
               <div class="mu-pg-actions">
                 <a href="#curriculum" class="mu-btn mu-btn--outline">Explore Programme <span class="mu-btn-arrow"><?= mu_arrow_svg() ?></span></a>
-                <a href="#apply" class="mu-btn mu-btn--white">Apply Now</a>
+                <a href="application.php" class="mu-btn mu-btn--white">Apply Now</a>
               </div>
             </article>
             <?php endforeach; ?>
@@ -415,7 +415,7 @@ case 'tracks': ?>
   <section class="mu-sec mu-dark mu-learn" id="curriculum">
     <div class="mu-container">
       <div class="mu-learn-head">
-        <h2 class="mu-h2">Learn <em class="mu-em">'Globally'</em> <br>by Training in 5 Countries</h2>
+        <h2 class="mu-h2">Learn <em class="mu-em">'Globally'</em> <br>by Training Across 3 Countries</h2>
         <nav class="mu-learn-rail" aria-label="Jump to year">
           <?php foreach ($muTracks as $i => $t): ?>
           <a href="#year<?= $i + 1 ?>" class="<?= $i === 0 ? 'is-active' : '' ?>"><?= mu_flags($t['flags'], 'mu-flag mu-flag--sm') ?><span><?= mu_e($t['year']) ?></span></a>
@@ -431,7 +431,7 @@ case 'tracks': ?>
             <h3><?= mu_e($t['h']) ?> <br><em><?= mu_e($t['em']) ?></em></h3>
             <p><?= mu_e($t['p']) ?></p>
             <ul class="mu-learn-list"><?php foreach ($t['list'] as $li): ?><li><?= mu_e($li) ?></li><?php endforeach; ?></ul>
-            <a href="#apply" class="mu-btn mu-btn--dark">Apply for 2027 <span class="mu-btn-arrow"><?= mu_arrow_svg() ?></span></a>
+            <a href="application.php" class="mu-btn mu-btn--dark">Apply for 2027 <span class="mu-btn-arrow"><?= mu_arrow_svg() ?></span></a>
           </div>
         </article>
         <?php endforeach; ?>
@@ -583,7 +583,7 @@ case 'industry': ?>
     <div class="mu-container mu-template-wrap">
       <div>
         <h2 class="mu-h2">Hospitals Are <em class="mu-em">Your Classroom</em></h2>
-        <p class="mu-lead">With 100+ healthcare partners across 5 countries, every year of your degree puts you where real care happens — because the best way to learn care is to give it.</p>
+        <p class="mu-lead">With 100+ healthcare partners across 3 countries, every year of your degree puts you where real care happens — because the best way to learn care is to give it.</p>
         <ul class="mu-checks">
           <li>Hospital rotations from year one</li>
           <li>International clinical practice abroad</li>
@@ -725,7 +725,6 @@ case 'campus': ?>
           <a href="#programs">Explore Programmes <span><?= mu_arrow_svg() ?></span></a>
           <a href="#admission">Admission Process <span><?= mu_arrow_svg() ?></span></a>
           <a href="book-session.php">Book a Counselling Session <span><?= mu_arrow_svg() ?></span></a>
-          <a href="https://ai.careerbuddycollege.com/">Ask AI Buddy <span><?= mu_arrow_svg() ?></span></a>
         </nav>
       </div>
     </div>
@@ -810,7 +809,7 @@ case 'journey': ?>
         <a href="#programs" class="mu-journey-btn">Programmes <?= mu_arrow_svg() ?></a>
         <a href="#curriculum" class="mu-journey-btn">Global Tracks <?= mu_arrow_svg() ?></a>
         <a href="book-session.php" class="mu-journey-btn">Book a Visit <?= mu_arrow_svg() ?></a>
-        <a href="#apply" class="mu-journey-btn">Apply Now <?= mu_arrow_svg() ?></a>
+        <a href="application.php" class="mu-journey-btn">Apply Now <?= mu_arrow_svg() ?></a>
       </div>
     </div>
   </section>
@@ -821,7 +820,7 @@ case 'mobilecta': ?>
   <div class="mu-mcta" id="muMobileCta" aria-hidden="true">
     <a href="tel:+917456000100" class="mu-mcta-call" tabindex="-1" aria-label="Call admissions"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></a>
     <a href="book-session.php" class="mu-mcta-ghost" tabindex="-1">Book a Session</a>
-    <a href="#apply" class="mu-mcta-main" tabindex="-1">Apply Now</a>
+    <a href="application.php" class="mu-mcta-main" tabindex="-1">Apply Now</a>
   </div>
 <?php break;
 

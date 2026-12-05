@@ -1,0 +1,7 @@
+# private settings and runtime data
+config/env.php
+storage/videos/
+storage/snaps/
+storage/logs/*.log
+config/env.live.php
+config/admin-account.sql

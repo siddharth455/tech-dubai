@@ -160,7 +160,7 @@ button, input, select, textarea { font-family: inherit; }
   .mu-stat-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .mu-stat-logos:not(:has(> span:nth-child(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mu-stat-logos span { height: 42px; padding: 6px; }
-  .mu-stat-countries { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .mu-stat-countries { grid-template-columns: 1fr; gap: 6px; max-width: none; }
   .mu-stat-countries span { padding: 7px 8px; font-size: .78rem; }
   .mu-stat-list { grid-template-columns: 1fr 1fr; }
   .mu-stat-list li { padding: 8px 10px; font-size: .85rem; }

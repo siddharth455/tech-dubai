@@ -377,7 +377,7 @@
                 <div class="admsn-step-content">
                     <h4>Apply Online</h4>
                     <p>Fill out the application form with your details. Takes less than 5 minutes.</p>
-                    <span class="admsn-purple admsn-apply-btn" id="openApplyModal">Applications Open</span>
+                    <a href="application.php" class="admsn-purple admsn-apply-btn">Applications Open</a>
                 </div>
             </div>
             <div class="admsn-step-card">
