@@ -52,19 +52,19 @@ function partner_page_start(string $title, ?array $p = null): void
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
     echo '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' · Career Buddy College+ Partners</title>';
     echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"><link rel="icon" href="../assets/images/cbc-logo-mark.png"><link rel="stylesheet" href="../admin/admin.css?v=' . filemtime(__DIR__ . '/../admin/admin.css') . '"></head><body class="is-partner">';
-    echo '<header class="ad-top"><a class="ad-brand" href="index.php"><img src="../assets/images/cbc-logo-mark.png" alt=""><span>Career Buddy College<b>+</b> <em>Partner panel</em></span></a>';
+    echo '<header class="cp-top"><a class="cp-brand" href="index.php"><img src="../assets/images/cbc-logo-mark.png" alt=""><span>Career Buddy College<b>+</b> <em>Partner panel</em></span></a>';
     if ($p) {
         $cur = basename($_SERVER['SCRIPT_NAME'] ?? '');
-        echo '<nav class="ad-nav"><a href="index.php"' . ($cur === 'index.php' ? ' class="is-on"' : '') . '>My dashboard</a><a href="account.php"' . ($cur === 'account.php' ? ' class="is-on"' : '') . '>Account</a>';
-        echo '<span class="ad-me">' . h($p['name']) . '</span><form method="post" action="logout.php">' . csrf_field() . '<button class="ad-link">Log out</button></form></nav>';
+        echo '<nav class="cp-nav"><a href="index.php"' . ($cur === 'index.php' ? ' class="is-on"' : '') . '>My dashboard</a><a href="account.php"' . ($cur === 'account.php' ? ' class="is-on"' : '') . '>Account</a>';
+        echo '<span class="cp-me">' . h($p['name']) . '</span><form method="post" action="logout.php">' . csrf_field() . '<button class="cp-link">Log out</button></form></nav>';
     }
-    echo '</header><main class="ad-main">';
-    if ($f) echo '<div class="ad-flash ad-flash--' . h($f[1]) . '">' . h($f[0]) . '</div>';
+    echo '</header><main class="cp-main">';
+    if ($f) echo '<div class="cp-flash cp-flash--' . h($f[1]) . '">' . h($f[0]) . '</div>';
 }
 
 function partner_page_end(): void
 {
-    echo '</main><div class="ad-tip" id="adTip" role="tooltip" hidden></div><script src="../admin/admin.js?v=' . filemtime(__DIR__ . '/../admin/admin.js') . '"></script><script src="partner.js?v=' . filemtime(__DIR__ . '/partner.js') . '"></script></body></html>';
+    echo '</main><div class="cp-tip" id="cpTip" role="tooltip" hidden></div><script src="../admin/admin.js?v=' . filemtime(__DIR__ . '/../admin/admin.js') . '"></script><script src="partner.js?v=' . filemtime(__DIR__ . '/partner.js') . '"></script></body></html>';
 }
 
 /** what a consultant may see about a student: first name + initial, programme, city, progress — no phone/email */

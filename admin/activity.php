@@ -77,52 +77,52 @@ $stepName = fn(int $n) => $n === 0 ? 'Signed up' : $n . '. ' . STEP_TITLES[STEP_
 
 page_start('Activity', $me);
 ?>
-<div class="ad-pagehead">
-  <div><h1>Activity</h1><p class="ad-muted">Each student appears once, with the latest step they reached. A student moves to the top only when they complete a new step. Open a student to see their full history.</p></div>
+<div class="cp-pagehead">
+  <div><h1>Activity</h1><p class="cp-muted">Each student appears once, with the latest step they reached. A student moves to the top only when they complete a new step. Open a student to see their full history.</p></div>
 </div>
 
-<section class="ad-kpis">
-  <div class="ad-kpi"><small>New sign-ups today</small><b><?= (int) $today['signups'] ?></b><span>students</span></div>
-  <div class="ad-kpi"><small>Students who moved forward today</small><b><?= (int) $today['moved'] ?></b><span>completed at least one step</span></div>
-  <div class="ad-kpi"><small>Finished the CBCAT today</small><b><?= (int) $today['tests'] ?></b><span>students</span></div>
-  <div class="ad-kpi"><small>Results published today</small><b><?= (int) $today['results'] ?></b><span>students</span></div>
+<section class="cp-kpis">
+  <div class="cp-kpi"><small>New sign-ups today</small><b><?= (int) $today['signups'] ?></b><span>students</span></div>
+  <div class="cp-kpi"><small>Students who moved forward today</small><b><?= (int) $today['moved'] ?></b><span>completed at least one step</span></div>
+  <div class="cp-kpi"><small>Finished the CBCAT today</small><b><?= (int) $today['tests'] ?></b><span>students</span></div>
+  <div class="cp-kpi"><small>Results published today</small><b><?= (int) $today['results'] ?></b><span>students</span></div>
 </section>
 
-<div class="ad-chips">
+<div class="cp-chips">
   <a href="<?= h($url(['step' => '', 'page' => null])) ?>" class="<?= $step === '' ? 'is-on' : '' ?>">All students <b><?= array_sum($atStep) ?></b></a>
   <?php for ($n = 0; $n <= STEP_COUNT; $n++): ?>
     <a href="<?= h($url(['step' => (string) $n, 'page' => null])) ?>" class="<?= $step === (string) $n ? 'is-on' : '' ?> <?= $atStep[$n] ? 'has-items' : '' ?>" data-tip="Students whose latest step is: <?= h($stepName($n)) ?>"><?= h($stepName($n)) ?> <b><?= $atStep[$n] ?></b></a>
   <?php endfor; ?>
 </div>
 
-<form class="ad-filters" method="get">
+<form class="cp-filters" method="get">
   <?php if ($step !== ''): ?><input type="hidden" name="step" value="<?= h($step) ?>"><?php endif; ?>
   <input type="search" name="q" value="<?= h($q) ?>" placeholder="Student name, mobile or email">
   <select name="inf" aria-label="Source"><option value="">Any source</option><option value="any" <?= $inf === 'any' ? 'selected' : '' ?>>Via any consultant</option><option value="direct" <?= $inf === 'direct' ? 'selected' : '' ?>>Came directly</option><?php foreach ($infList as $ii): ?><option value="<?= (int) $ii['id'] ?>" <?= $inf === (string) $ii['id'] ? 'selected' : '' ?>><?= h($ii['name'] . ' (' . $ii['code'] . ')') ?></option><?php endforeach; ?></select>
   <label>Latest step from <input type="date" name="from" value="<?= h($from) ?>"></label>
   <label>to <input type="date" name="to" value="<?= h($to) ?>"></label>
-  <button class="ad-btn ad-btn--primary">Apply</button>
-  <?php if ($filtered): ?><a class="ad-btn" href="activity.php">Clear</a><?php endif; ?>
+  <button class="cp-btn cp-btn--primary">Apply</button>
+  <?php if ($filtered): ?><a class="cp-btn" href="activity.php">Clear</a><?php endif; ?>
 </form>
 
-<div class="ad-card ad-table-wrap">
-  <table class="ad-table ad-table--list ad-acttable">
+<div class="cp-card cp-table-wrap">
+  <table class="cp-table cp-table--list cp-acttable">
     <thead><tr><th>When</th><th>Student</th><th>Latest step</th><th>All steps</th><th>Source</th><th>Done by</th></tr></thead>
     <tbody>
-    <?php if (!$rows): ?><tr><td colspan="6" class="ad-empty"><?= $filtered ? 'No students match these filters.' : 'No activity yet.' ?></td></tr><?php endif; ?>
+    <?php if (!$rows): ?><tr><td colspan="6" class="cp-empty"><?= $filtered ? 'No students match these filters.' : 'No activity yet.' ?></td></tr><?php endif; ?>
     <?php $lastDay = ''; foreach ($rows as $r):
         $day = date('Y-m-d', strtotime($r['step_at']));
         $n = ACTIVITY_STEP[$r['step_action']];
         if ($day !== $lastDay): $lastDay = $day; ?>
-        <tr class="ad-dayrow"><td colspan="6"><?= h($day === date('Y-m-d') ? 'Today' : ($day === date('Y-m-d', strtotime('-1 day')) ? 'Yesterday' : date('l, d M Y', strtotime($day)))) ?></td></tr>
+        <tr class="cp-dayrow"><td colspan="6"><?= h($day === date('Y-m-d') ? 'Today' : ($day === date('Y-m-d', strtotime('-1 day')) ? 'Yesterday' : date('l, d M Y', strtotime($day)))) ?></td></tr>
       <?php endif; ?>
       <tr data-href="applicant.php?id=<?= (int) $r['applicant_id'] ?>#sec-<?= $n ? STEP_IDS[$n - 1] : 'details' ?>">
-        <td class="ad-nowrap"><span data-tip="<?= h(dt($r['step_at'])) ?>"><?= h(date('g:i A', strtotime($r['step_at']))) ?></span><small><?= h(ago($r['step_at'])) ?></small></td>
-        <td><div class="ad-who"><span class="ad-avatar"><?= h(initials($r['name'])) ?></span><span><a href="applicant.php?id=<?= (int) $r['applicant_id'] ?>"><b><?= h($r['name']) ?></b></a><small><?= h($r['phone']) ?> · <?= h(program_short($r['program'])) ?></small></span></div></td>
-        <td><span class="ad-actkind ad-actkind--<?= $r['step_action'] === 'cbcat_disqualified' ? 'bad' : 'step' ?>"><?= $n ?: '★' ?></span><b><?= h(activity_label($r['step_action'])) ?></b><small><?= h($stepName($n)) ?><?= $r['step_details'] !== '' && $r['step_details'] !== null ? ' · ' . h(mb_strimwidth($r['step_details'], 0, 80, '…')) : '' ?></small></td>
-        <td><?= step_dots($r) ?><small class="ad-laststep"><?= (int) $r['steps_done'] ?>/<?= STEP_COUNT ?> done · now: <?= h(stage_label($r['stage'])) ?></small></td>
-        <td><?= $r['inf_name'] ? '<a class="ad-refbadge" href="influencer.php?id=' . (int) $r['influencer_id'] . '">via ' . h($r['inf_name']) . '</a>' : '<small class="ad-muted">Direct</small>' ?></td>
-        <td><?= $r['admin'] ? h($r['admin']) . ' <small>(admin)</small>' : '<small class="ad-muted">Student</small>' ?></td>
+        <td class="cp-nowrap"><span data-tip="<?= h(dt($r['step_at'])) ?>"><?= h(date('g:i A', strtotime($r['step_at']))) ?></span><small><?= h(ago($r['step_at'])) ?></small></td>
+        <td><div class="cp-who"><span class="cp-avatar"><?= h(initials($r['name'])) ?></span><span><a href="applicant.php?id=<?= (int) $r['applicant_id'] ?>"><b><?= h($r['name']) ?></b></a><small><?= h($r['phone']) ?> · <?= h(program_short($r['program'])) ?></small></span></div></td>
+        <td><span class="cp-actkind cp-actkind--<?= $r['step_action'] === 'cbcat_disqualified' ? 'bad' : 'step' ?>"><?= $n ?: '★' ?></span><b><?= h(activity_label($r['step_action'])) ?></b><small><?= h($stepName($n)) ?><?= $r['step_details'] !== '' && $r['step_details'] !== null ? ' · ' . h(mb_strimwidth($r['step_details'], 0, 80, '…')) : '' ?></small></td>
+        <td><?= step_dots($r) ?><small class="cp-laststep"><?= (int) $r['steps_done'] ?>/<?= STEP_COUNT ?> done · now: <?= h(stage_label($r['stage'])) ?></small></td>
+        <td><?= $r['inf_name'] ? '<a class="cp-refbadge" href="influencer.php?id=' . (int) $r['influencer_id'] . '">via ' . h($r['inf_name']) . '</a>' : '<small class="cp-muted">Direct</small>' ?></td>
+        <td><?= $r['admin'] ? h($r['admin']) . ' <small>(admin)</small>' : '<small class="cp-muted">Student</small>' ?></td>
       </tr>
     <?php endforeach; ?>
     </tbody>
@@ -130,10 +130,10 @@ page_start('Activity', $me);
 </div>
 
 <?php if ($pages > 1): ?>
-<nav class="ad-pager">
-  <?php if ($page > 1): ?><a class="ad-btn" href="<?= h($url(['page' => $page - 1])) ?>">← Newer</a><?php endif; ?>
+<nav class="cp-pager">
+  <?php if ($page > 1): ?><a class="cp-btn" href="<?= h($url(['page' => $page - 1])) ?>">← Newer</a><?php endif; ?>
   <span>Page <?= $page ?> of <?= $pages ?></span>
-  <?php if ($page < $pages): ?><a class="ad-btn" href="<?= h($url(['page' => $page + 1])) ?>">Older →</a><?php endif; ?>
+  <?php if ($page < $pages): ?><a class="cp-btn" href="<?= h($url(['page' => $page + 1])) ?>">Older →</a><?php endif; ?>
 </nav>
 <?php endif; ?>
 <?php page_end();

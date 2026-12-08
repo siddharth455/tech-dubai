@@ -102,57 +102,57 @@ $activity = $pdo->query("SELECT l.*, a.name app_name, ad.name admin_name FROM ac
 
 page_start('Dashboard', $me);
 ?>
-<div class="ad-pagehead">
-  <div><h1>Dashboard</h1><p class="ad-muted">Admissions 2027 · updated <?= date('d M Y, g:i A') ?></p></div>
-  <div class="ad-pagehead-actions">
-    <?php if (is_local()): ?><a class="ad-btn" href="sample.php">Sample data</a><?php endif; ?>
-    <a class="ad-btn" href="applicants.php?export=csv">Export all (CSV)</a>
-    <a class="ad-btn ad-btn--primary" href="applicants.php">All applicants →</a>
+<div class="cp-pagehead">
+  <div><h1>Dashboard</h1><p class="cp-muted">Admissions 2027 · updated <?= date('d M Y, g:i A') ?></p></div>
+  <div class="cp-pagehead-actions">
+    <?php if (is_local()): ?><a class="cp-btn" href="sample.php">Sample data</a><?php endif; ?>
+    <a class="cp-btn" href="applicants.php?export=csv">Export all (CSV)</a>
+    <a class="cp-btn cp-btn--primary" href="applicants.php">All applicants →</a>
   </div>
 </div>
 
 <?php if ($total === 0): ?>
-  <div class="ad-card ad-emptystate">
+  <div class="cp-card cp-emptystate">
     <h2>No applications yet</h2>
-    <p class="ad-muted">As soon as students sign up on the application page, they appear here with their progress through all 7 steps.</p>
-    <?php if (is_local()): ?><p><a class="ad-btn ad-btn--primary" href="sample.php">Load sample applicants to preview the dashboard</a></p><?php endif; ?>
+    <p class="cp-muted">As soon as students sign up on the application page, they appear here with their progress through all 7 steps.</p>
+    <?php if (is_local()): ?><p><a class="cp-btn cp-btn--primary" href="sample.php">Load sample applicants to preview the dashboard</a></p><?php endif; ?>
   </div>
 <?php endif; ?>
 
-<section class="ad-kpis">
-  <div class="ad-kpi ad-kpi--hero">
+<section class="cp-kpis">
+  <div class="cp-kpi cp-kpi--hero">
     <small>Total applicants</small>
     <b><?= number_format($total) ?></b>
-    <span class="ad-delta <?= $delta > 0 ? 'is-up' : ($delta < 0 ? 'is-down' : '') ?>"><?= $delta > 0 ? '▲' : ($delta < 0 ? '▼' : '•') ?> <?= $wk ?> this week · <?= $delta >= 0 ? '+' : '' ?><?= $delta ?> vs last week</span>
+    <span class="cp-delta <?= $delta > 0 ? 'is-up' : ($delta < 0 ? 'is-down' : '') ?>"><?= $delta > 0 ? '▲' : ($delta < 0 ? '▼' : '•') ?> <?= $wk ?> this week · <?= $delta >= 0 ? '+' : '' ?><?= $delta ?> vs last week</span>
   </div>
-  <div class="ad-kpi"><small>New today</small><b><?= (int) $k['today'] ?></b><span><?= $wk ?> in the last 7 days</span></div>
-  <div class="ad-kpi"><small>Fee paid</small><b><?= (int) $k['paid'] ?></b><span><?= $pct($k['paid'], $total) ?>% of sign-ups</span></div>
-  <div class="ad-kpi"><small>CBCAT completed</small><b><?= (int) $k['tested'] ?></b><span><?= $score['n'] ? 'Avg score ' . round((float) $score['avg_score'], 1) . ' / 100' : 'No scores yet' ?></span></div>
-  <div class="ad-kpi"><small>Offers made</small><b><?= (int) $k['offers'] ?></b><span><?= (int) $k['disq'] ?> disqualified in test</span></div>
+  <div class="cp-kpi"><small>New today</small><b><?= (int) $k['today'] ?></b><span><?= $wk ?> in the last 7 days</span></div>
+  <div class="cp-kpi"><small>Fee paid</small><b><?= (int) $k['paid'] ?></b><span><?= $pct($k['paid'], $total) ?>% of sign-ups</span></div>
+  <div class="cp-kpi"><small>CBCAT completed</small><b><?= (int) $k['tested'] ?></b><span><?= $score['n'] ? 'Avg score ' . round((float) $score['avg_score'], 1) . ' / 100' : 'No scores yet' ?></span></div>
+  <div class="cp-kpi"><small>Offers made</small><b><?= (int) $k['offers'] ?></b><span><?= (int) $k['disq'] ?> disqualified in test</span></div>
 </section>
 
-<section class="ad-row ad-row--2-1">
-  <div class="ad-card">
-    <div class="ad-cardhead">
+<section class="cp-row cp-row--2-1">
+  <div class="cp-card">
+    <div class="cp-cardhead">
       <h2>Sign-ups per day</h2>
-      <div class="ad-seg" role="group" aria-label="Date range">
+      <div class="cp-seg" role="group" aria-label="Date range">
         <?php foreach ([7, 30, 90] as $r): ?><a href="?range=<?= $r ?>" class="<?= $range === $r ? 'is-on' : '' ?>"><?= $r ?> days</a><?php endforeach; ?>
       </div>
     </div>
-    <p class="ad-muted ad-cardsub"><?= $inRange ?> sign-up<?= $inRange === 1 ? '' : 's' ?> in the last <?= $range ?> days</p>
+    <p class="cp-muted cp-cardsub"><?= $inRange ?> sign-up<?= $inRange === 1 ? '' : 's' ?> in the last <?= $range ?> days</p>
     <?= chart_columns($days, 'Sign-ups per day', 'Sign-ups') ?>
   </div>
-  <div class="ad-card">
-    <div class="ad-cardhead"><h2>Needs your action</h2></div>
-    <ul class="ad-queue">
+  <div class="cp-card">
+    <div class="cp-cardhead"><h2>Needs your action</h2></div>
+    <ul class="cp-queue">
       <?php foreach ($queues as $q => $n): ?>
         <li class="<?= $n ? 'has-items' : '' ?>"><a href="applicants.php?queue=<?= $q ?>"><span><?= h(queue_label($q)) ?></span><b><?= $n ?></b></a></li>
       <?php endforeach; ?>
       <li class="<?= $crmFail ? 'has-items is-warn' : '' ?>"><a href="crm.php?failed=1"><span>CRM leads not sent</span><b><?= $crmFail ?></b></a></li>
     </ul>
     <?php if ($upcoming): ?>
-      <h3 class="ad-subhead">Upcoming interviews</h3>
-      <ul class="ad-mini">
+      <h3 class="cp-subhead">Upcoming interviews</h3>
+      <ul class="cp-mini">
         <?php foreach ($upcoming as $u): $iv = jdecode($u['interview']); ?>
           <li><a href="applicant.php?id=<?= (int) $u['id'] ?>"><b><?= h($u['name']) ?></b><span class="<?= strtotime($iv['slot']) < time() ? 'is-late' : '' ?>"><?= h(date('D d M, g:i A', strtotime($iv['slot']))) ?></span></a></li>
         <?php endforeach; ?>
@@ -161,60 +161,60 @@ page_start('Dashboard', $me);
   </div>
 </section>
 
-<section class="ad-row ad-row--2">
-  <div class="ad-card">
-    <div class="ad-cardhead"><h2>Application funnel</h2></div>
-    <p class="ad-muted ad-cardsub">How many applicants have completed each step (click a step to see them)</p>
+<section class="cp-row cp-row--2">
+  <div class="cp-card">
+    <div class="cp-cardhead"><h2>Application funnel</h2></div>
+    <p class="cp-muted cp-cardsub">How many applicants have completed each step (click a step to see them)</p>
     <?= chart_bars($funnel, max(1, $total), 'No applicants yet.') ?>
   </div>
-  <div class="ad-card">
-    <div class="ad-cardhead"><h2>Consultants</h2><a href="influencers.php">Manage</a></div>
-    <p class="ad-muted ad-cardsub">Students who came through each influencer's link · <?= $directN ?> came directly</p>
+  <div class="cp-card">
+    <div class="cp-cardhead"><h2>Consultants</h2><a href="influencers.php">Manage</a></div>
+    <p class="cp-muted cp-cardsub">Students who came through each influencer's link · <?= $directN ?> came directly</p>
     <?= chart_bars($infRows, max(1, $total), 'No consultants yet — add them from the Consultants page.') ?>
-    <h3 class="ad-subhead">Programmes</h3>
+    <h3 class="cp-subhead">Programmes</h3>
     <?= chart_bars($progRows, max(1, $total)) ?>
-    <h3 class="ad-subhead">Top states</h3>
+    <h3 class="cp-subhead">Top states</h3>
     <?= chart_bars($stateRows, null, 'States appear once students fill in Student Details.') ?>
   </div>
 </section>
 
-<section class="ad-row ad-row--2">
-  <div class="ad-card">
-    <div class="ad-cardhead"><h2>CBCAT scores</h2></div>
-    <p class="ad-muted ad-cardsub"><?= $score['n'] ? $score['n'] . ' completed · average ' . round((float) $score['avg_score'], 1) . ' / 100' : 'Scores appear once students finish the test' ?></p>
+<section class="cp-row cp-row--2">
+  <div class="cp-card">
+    <div class="cp-cardhead"><h2>CBCAT scores</h2></div>
+    <p class="cp-muted cp-cardsub"><?= $score['n'] ? $score['n'] . ' completed · average ' . round((float) $score['avg_score'], 1) . ' / 100' : 'Scores appear once students finish the test' ?></p>
     <?= chart_columns($scoreCols, 'Students by CBCAT score', 'Students') ?>
   </div>
-  <div class="ad-card">
-    <div class="ad-cardhead"><h2>Proctoring warnings</h2></div>
-    <p class="ad-muted ad-cardsub">What the AI invigilator flagged most often</p>
+  <div class="cp-card">
+    <div class="cp-cardhead"><h2>Proctoring warnings</h2></div>
+    <p class="cp-muted cp-cardsub">What the AI invigilator flagged most often</p>
     <?= chart_bars($violRows, null, 'No warnings recorded yet.') ?>
   </div>
 </section>
 
-<section class="ad-row ad-row--2">
-  <div class="ad-card">
-    <div class="ad-cardhead"><h2>Latest sign-ups</h2><a href="applicants.php">View all</a></div>
-    <?php if (!$recentSignups): ?><p class="ad-muted">None yet.</p><?php endif; ?>
-    <ul class="ad-people">
+<section class="cp-row cp-row--2">
+  <div class="cp-card">
+    <div class="cp-cardhead"><h2>Latest sign-ups</h2><a href="applicants.php">View all</a></div>
+    <?php if (!$recentSignups): ?><p class="cp-muted">None yet.</p><?php endif; ?>
+    <ul class="cp-people">
       <?php foreach ($recentSignups as $r): ?>
         <li><a href="applicant.php?id=<?= (int) $r['id'] ?>">
-          <span class="ad-avatar"><?= h(initials($r['name'])) ?></span>
-          <span class="ad-people-main"><b><?= h($r['name']) ?></b><small><?= h(program_short($r['program'])) ?> · <?= h($r['phone']) ?></small></span>
-          <span class="ad-stage ad-stage--<?= h($r['stage']) ?>"><?= h(stage_label($r['stage'])) ?></span>
-          <small class="ad-people-time"><?= h(ago($r['created_at'])) ?></small>
+          <span class="cp-avatar"><?= h(initials($r['name'])) ?></span>
+          <span class="cp-people-main"><b><?= h($r['name']) ?></b><small><?= h(program_short($r['program'])) ?> · <?= h($r['phone']) ?></small></span>
+          <span class="cp-stage cp-stage--<?= h($r['stage']) ?>"><?= h(stage_label($r['stage'])) ?></span>
+          <small class="cp-people-time"><?= h(ago($r['created_at'])) ?></small>
         </a></li>
       <?php endforeach; ?>
     </ul>
   </div>
-  <div class="ad-card">
-    <div class="ad-cardhead"><h2>Recent activity</h2><a href="activity.php">See all activity →</a></div>
-    <?php if (!$activity): ?><p class="ad-muted">Nothing yet.</p><?php endif; ?>
-    <ul class="ad-feed">
+  <div class="cp-card">
+    <div class="cp-cardhead"><h2>Recent activity</h2><a href="activity.php">See all activity →</a></div>
+    <?php if (!$activity): ?><p class="cp-muted">Nothing yet.</p><?php endif; ?>
+    <ul class="cp-feed">
       <?php foreach ($activity as $a): ?>
-        <li class="ad-feed--<?= h(explode('_', $a['action'])[0]) ?>">
+        <li class="cp-feed--<?= h(explode('_', $a['action'])[0]) ?>">
           <a href="applicant.php?id=<?= (int) $a['applicant_id'] ?>"><b><?= h($a['app_name'] ?? 'Deleted applicant') ?></b></a>
           <?= h(mb_strtolower(activity_label($a['action']))) ?><?= $a['admin_name'] ? ' <small>by ' . h($a['admin_name']) . '</small>' : '' ?>
-          <small class="ad-feed-time"><?= h(ago($a['created_at'])) ?></small>
+          <small class="cp-feed-time"><?= h(ago($a['created_at'])) ?></small>
         </li>
       <?php endforeach; ?>
     </ul>

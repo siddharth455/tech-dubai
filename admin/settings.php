@@ -39,69 +39,69 @@ usort($missing, fn($a, $b) => $a['ts'] <=> $b['ts']);
 
 page_start('Settings', $me);
 ?>
-<div class="ad-pagehead">
-  <div><h1>Settings</h1><p class="ad-muted">How online interviews, interview emails and reminders work.</p></div>
+<div class="cp-pagehead">
+  <div><h1>Settings</h1><p class="cp-muted">How online interviews, interview emails and reminders work.</p></div>
 </div>
 
 <?php if ($missing): ?>
-<div class="ad-nextaction" style="margin-bottom:16px">
+<div class="cp-nextaction" style="margin-bottom:16px">
   <b>Action needed:</b> <?= count($missing) ?> upcoming interview<?= count($missing) > 1 ? 's have' : ' has' ?> no Google Meet link yet —
   <?= implode(', ', array_map(fn($m) => '<a href="applicant.php?id=' . (int) $m['row']['id'] . '#sec-interview">' . h($m['row']['name']) . ' (' . h(date('D d M, g:i A', $m['ts'])) . ')</a>', $missing)) ?>
 </div>
 <?php endif; ?>
 
-<section class="ad-card" style="margin-bottom:16px">
+<section class="cp-card" style="margin-bottom:16px">
   <h2>Admission round</h2>
-  <p class="ad-muted">The round admissions are in right now. Each student who confirms admission (pays the registration fee) is recorded with this round, which sets their consultant's payout (MoU Annexure 1). Change it when a new round starts.</p>
-  <form method="post" class="ad-inline"><?= csrf_field() ?><input type="hidden" name="do" value="round">
+  <p class="cp-muted">The round admissions are in right now. Each student who confirms admission (pays the registration fee) is recorded with this round, which sets their consultant's payout (MoU Annexure 1). Change it when a new round starts.</p>
+  <form method="post" class="cp-inline"><?= csrf_field() ?><input type="hidden" name="do" value="round">
     <label>Current round<select name="round"><?php for ($r = 1; $r <= 6; $r++): ?><option value="<?= $r ?>" <?= $r === current_admission_round() ? 'selected' : '' ?>>Round <?= $r ?> (<?= h(admission_round_label($r)) ?> rate)</option><?php endfor; ?></select></label>
-    <button class="ad-btn ad-btn--primary">Save round</button>
+    <button class="cp-btn cp-btn--primary">Save round</button>
   </form>
-  <table class="ad-table" style="margin-top:14px"><thead><tr><th>Programme</th><th class="ad-num">Per application</th><th class="ad-num">Rounds 1 &amp; 2</th><th class="ad-num">Rounds 3 &amp; 4</th><th class="ad-num">Rounds 5 &amp; 6</th></tr></thead><tbody>
-    <?php foreach (cfg('consultant.admission') as $pk => $rr): ?><tr><td><?= h(cfg('programs')[$pk]['label'] ?? $pk) ?></td><td class="ad-num"><?= inr(cfg('consultant.per_application')) ?></td><td class="ad-num"><?= inr($rr[1]) ?></td><td class="ad-num"><?= inr($rr[3]) ?></td><td class="ad-num"><?= inr($rr[5]) ?></td></tr><?php endforeach; ?>
+  <table class="cp-table" style="margin-top:14px"><thead><tr><th>Programme</th><th class="cp-num">Per application</th><th class="cp-num">Rounds 1 &amp; 2</th><th class="cp-num">Rounds 3 &amp; 4</th><th class="cp-num">Rounds 5 &amp; 6</th></tr></thead><tbody>
+    <?php foreach (cfg('consultant.admission') as $pk => $rr): ?><tr><td><?= h(cfg('programs')[$pk]['label'] ?? $pk) ?></td><td class="cp-num"><?= inr(cfg('consultant.per_application')) ?></td><td class="cp-num"><?= inr($rr[1]) ?></td><td class="cp-num"><?= inr($rr[3]) ?></td><td class="cp-num"><?= inr($rr[5]) ?></td></tr><?php endforeach; ?>
   </tbody></table>
-  <p class="ad-muted" style="font-size:.8rem;margin-top:8px">Payout figures and the <?= h(cfg('consultant.trip.name')) ?> targets (<?= (int) cfg('consultant.trip.applications') ?> applications + <?= (int) cfg('consultant.trip.admissions') ?> admissions): config/config.php → consultant.</p>
+  <p class="cp-muted" style="font-size:.8rem;margin-top:8px">Payout figures and the <?= h(cfg('consultant.trip.name')) ?> targets (<?= (int) cfg('consultant.trip.applications') ?> applications + <?= (int) cfg('consultant.trip.admissions') ?> admissions): config/config.php → consultant.</p>
 </section>
 
-<div class="ad-row ad-row--2-1">
-  <section class="ad-card">
+<div class="cp-row cp-row--2-1">
+  <section class="cp-card">
     <h2>Online interviews (Google Meet)</h2>
-    <p class="ad-muted">Each interview is <?= $mins ?> minutes, on Google Meet. The admissions team creates the meeting link.</p>
-    <h3 class="ad-subhead">How it works</h3>
-    <ol class="ad-list">
+    <p class="cp-muted">Each interview is <?= $mins ?> minutes, on Google Meet. The admissions team creates the meeting link.</p>
+    <h3 class="cp-subhead">How it works</h3>
+    <ol class="cp-list">
       <li><b>Student books a slot.</b> The student gets a confirmation email. The admissions team gets an email asking them to <i>create a Google Meet link and add it in the admin panel</i>.</li>
       <li><b>Create the link</b> in Google Meet or Google Calendar (an event of <?= $mins ?> minutes at the booked time).</li>
       <li><b>Add it:</b> open the student's page → <i>6. Interview</i> → paste it in <i>Google Meet link</i> → Save. The student and the team are emailed the link, and it shows on the student's application page.</li>
       <li><b>Reminders</b> go out automatically (see right). If the link is still missing, the team's reminder says so.</li>
     </ol>
-    <p class="ad-muted" style="margin-top:10px">Need to change the time? Pick a new time on the student's page and Save — the student is emailed the new time and the reminders are sent again for it.</p>
+    <p class="cp-muted" style="margin-top:10px">Need to change the time? Pick a new time on the student's page and Save — the student is emailed the new time and the reminders are sent again for it.</p>
   </section>
 
-  <section class="ad-card">
+  <section class="cp-card">
     <h2>Interview emails</h2>
-    <dl class="ad-kv" style="grid-template-columns:1fr">
-      <div><dt>Email sending</dt><dd><?= $mailOn ? ($preview ? '<span class="ad-pend">Preview mode — saved to storage/logs, not sent</span>' : '<span class="ad-yes">On</span> · from ' . h((string) cfg('mail.from'))) : '<span class="ad-no">Not set up</span>' ?></dd></div>
+    <dl class="cp-kv" style="grid-template-columns:1fr">
+      <div><dt>Email sending</dt><dd><?= $mailOn ? ($preview ? '<span class="cp-pend">Preview mode — saved to storage/logs, not sent</span>' : '<span class="cp-yes">On</span> · from ' . h((string) cfg('mail.from'))) : '<span class="cp-no">Not set up</span>' ?></dd></div>
       <div><dt>Admissions team</dt><dd><?= $alerts ? implode('<br>', array_map('h', $alerts)) : '—' ?></dd></div>
       <div><dt>Student</dt><dd>At the email address in their Student details.</dd></div>
       <div><dt>Reminders (student + team)</dt><dd>At <?= h(date('g:i A', strtotime($morning))) ?> on the interview day, and <?= $before ?> minutes before it starts.</dd></div>
-      <div><dt>Reminder schedule</dt><dd><?= $cronOk ? '<span class="ad-yes">Running</span> · last checked ' . h(date('g:i A', $lastTs)) : ($lastTs ? '<span class="ad-no">Stopped</span> · last ran ' . h(date('d M, g:i A', $lastTs)) : '<span class="ad-no">Not set up yet</span>') ?></dd></div>
+      <div><dt>Reminder schedule</dt><dd><?= $cronOk ? '<span class="cp-yes">Running</span> · last checked ' . h(date('g:i A', $lastTs)) : ($lastTs ? '<span class="cp-no">Stopped</span> · last ran ' . h(date('d M, g:i A', $lastTs)) : '<span class="cp-no">Not set up yet</span>') ?></dd></div>
     </dl>
-    <h3 class="ad-subhead" style="margin-top:18px">Application fee</h3>
-    <dl class="ad-kv" style="grid-template-columns:1fr">
+    <h3 class="cp-subhead" style="margin-top:18px">Application fee</h3>
+    <dl class="cp-kv" style="grid-template-columns:1fr">
       <div><dt>Payment</dt><dd><?php
         $pm = (string) cfg('payment_mode');
         $rz = cfg('razorpay') ?: [];
         if ($pm === 'razorpay' && !empty($rz['key_id']) && !empty($rz['key_secret'])) {
-            echo str_starts_with((string) $rz['key_id'], 'rzp_test_') ? '<span class="ad-pend">Razorpay TEST mode — no real money</span>' : '<span class="ad-yes">Razorpay live</span>';
-            echo empty($rz['webhook_secret']) ? ' · <span class="ad-no">webhook secret missing</span>' : '';
-        } elseif ($pm === 'razorpay') echo '<span class="ad-no">Razorpay chosen but keys missing</span> — students see the manual instructions';
-        elseif ($pm === 'demo') echo '<span class="ad-pend">Demo — Pay button takes no money</span>';
+            echo str_starts_with((string) $rz['key_id'], 'rzp_test_') ? '<span class="cp-pend">Razorpay TEST mode — no real money</span>' : '<span class="cp-yes">Razorpay live</span>';
+            echo empty($rz['webhook_secret']) ? ' · <span class="cp-no">webhook secret missing</span>' : '';
+        } elseif ($pm === 'razorpay') echo '<span class="cp-no">Razorpay chosen but keys missing</span> — students see the manual instructions';
+        elseif ($pm === 'demo') echo '<span class="cp-pend">Demo — Pay button takes no money</span>';
         else echo 'Manual — the team collects payment and marks it paid';
       ?></dd></div>
       <div><dt>Fee</dt><dd>₹<?= number_format((float) cfg('app_fee')) ?></dd></div>
-      <div><dt>Registration fee</dt><dd>₹<?= number_format((float) cfg('reg_fee')) ?> <small class="ad-muted">(after an offer · config/env.php → reg_fee)</small></dd></div>
+      <div><dt>Registration fee</dt><dd>₹<?= number_format((float) cfg('reg_fee')) ?> <small class="cp-muted">(after an offer · config/env.php → reg_fee)</small></dd></div>
     </dl>
-    <p class="ad-muted" style="margin-top:12px;font-size:.8rem">Payment: config/env.php → payment_mode and razorpay. Recipients: config/env.php → mail → interview_alerts. Reminder times: config/config.php → interview. Reminders need <code>php cron/reminders.php</code> to run every minute (see SETUP.md).</p>
+    <p class="cp-muted" style="margin-top:12px;font-size:.8rem">Payment: config/env.php → payment_mode and razorpay. Recipients: config/env.php → mail → interview_alerts. Reminder times: config/config.php → interview. Reminders need <code>php cron/reminders.php</code> to run every minute (see SETUP.md).</p>
   </section>
 </div>
 <?php page_end();

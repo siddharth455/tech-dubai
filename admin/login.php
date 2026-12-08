@@ -38,16 +38,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 page_start('Log in');
 ?>
-<section class="ad-auth">
+<section class="cp-auth">
   <h1>Admissions admin</h1>
-  <p class="ad-muted">Log in to see and manage applications.</p>
-  <?php if ($err): ?><div class="ad-flash ad-flash--err"><?= h($err) ?></div><?php endif; ?>
-  <form method="post" class="ad-form">
+  <p class="cp-muted">Log in to see and manage applications.</p>
+  <?php if ($err): ?><div class="cp-flash cp-flash--err"><?= h($err) ?></div><?php endif; ?>
+  <form method="post" class="cp-form">
     <?= csrf_field() ?>
     <input type="hidden" name="next" value="<?= h($next) ?>">
     <label>Username<input name="username" value="<?= h($username) ?>" required autofocus autocomplete="username"></label>
     <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-    <button class="ad-btn ad-btn--primary">Log in</button>
+    <button class="cp-btn cp-btn--primary">Log in</button>
   </form>
 </section>
 <?php page_end();

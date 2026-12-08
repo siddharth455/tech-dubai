@@ -120,17 +120,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 page_start('Sample data', $me);
 ?>
-<div class="ad-pagehead"><div><h1>Sample data</h1><p class="ad-muted">Only on this computer (localhost). Not available on the live website.</p></div></div>
-<div class="ad-row ad-row--2">
-  <section class="ad-card">
+<div class="cp-pagehead"><div><h1>Sample data</h1><p class="cp-muted">Only on this computer (localhost). Not available on the live website.</p></div></div>
+<div class="cp-row cp-row--2">
+  <section class="cp-card">
     <h2>Add sample applicants</h2>
-    <p class="ad-muted">Adds about 40 made-up applicants spread across the last 30 days and all 7 steps — with details, fees, test scores, warnings, interviews and results — so you can see how the dashboard looks with real volume. They are <b>never sent to the CRM</b> and use mobile numbers starting with 90000.</p>
-    <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="add"><input type="hidden" name="seed" value="<?= random_int(1, 999999) ?>"><button class="ad-btn ad-btn--primary">Add 40 sample applicants</button></form>
+    <p class="cp-muted">Adds about 40 made-up applicants spread across the last 30 days and all 7 steps — with details, fees, test scores, warnings, interviews and results — so you can see how the dashboard looks with real volume. They are <b>never sent to the CRM</b> and use mobile numbers starting with 90000.</p>
+    <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="add"><input type="hidden" name="seed" value="<?= random_int(1, 999999) ?>"><button class="cp-btn cp-btn--primary">Add 40 sample applicants</button></form>
   </section>
-  <section class="ad-card">
+  <section class="cp-card">
     <h2>Remove sample applicants</h2>
-    <p class="ad-muted">There <?= $count === 1 ? 'is' : 'are' ?> <b><?= $count ?></b> sample applicant<?= $count === 1 ? '' : 's' ?> right now. Removing them does not touch real applicants.</p>
-    <form method="post" onsubmit="return confirm('Remove all sample applicants?')"><?= csrf_field() ?><input type="hidden" name="do" value="remove"><button class="ad-btn" <?= $count ? '' : 'disabled' ?>>Remove all sample applicants</button></form>
+    <p class="cp-muted">There <?= $count === 1 ? 'is' : 'are' ?> <b><?= $count ?></b> sample applicant<?= $count === 1 ? '' : 's' ?> right now. Removing them does not touch real applicants.</p>
+    <form method="post" onsubmit="return confirm('Remove all sample applicants?')"><?= csrf_field() ?><input type="hidden" name="do" value="remove"><button class="cp-btn" <?= $count ? '' : 'disabled' ?>>Remove all sample applicants</button></form>
   </section>
 </div>
 <?php page_end();

@@ -686,17 +686,107 @@
 
   /** open NTT Data's payment popup. After paying, NTT Data sends the student to api/atom-return.php,
    *  which records the payment and brings them back here with ?payment=success|failed|pending */
+  /**
+   * NTT Data's checkout normally runs inside a hidden iframe on our page. Inside an iframe the gateway is a
+   * third-party site (browsers block its cookies) and payment modes such as Bharat QR fail ("Transaction Failed").
+   * So, like NTT's other merchant sites, we show a "Processing.." box and open the checkout in its OWN window:
+   * atomcheckout.js posts its form to the window named "atom_insta_pay" and skips its iframe when an element
+   * with id "atom_jiffy_pay" already exists.
+   */
+  const atomWindowModal = (AtomPaynetz, atom) => new Promise((resolve) => {
+    document.getElementById('cbcAtomModal')?.remove();
+    const m = document.createElement('div');
+    m.id = 'cbcAtomModal';
+    m.innerHTML = `
+      <style>
+        #cbcAtomModal{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-family:Roboto,Arial,sans-serif}
+        #cbcAtomModal .box{background:#fff;color:#222;width:min(320px,92vw);border-radius:6px;padding:22px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+        #cbcAtomModal .spin{width:46px;height:46px;margin:0 auto 10px;border:5px solid #e3e3e3;border-top-color:#555;border-radius:50%;animation:cbcspin 1s linear infinite}
+        @keyframes cbcspin{to{transform:rotate(360deg)}}
+        #cbcAtomModal h3{margin:0 0 8px;font-size:1.5rem;color:#111}
+        #cbcAtomModal .p1{color:#1a73c9;font-size:.85rem;margin:0 0 6px}
+        #cbcAtomModal .p2{color:#d10000;font-weight:700;font-size:.85rem;margin:0 0 14px}
+        #cbcAtomModal .ntt{display:block;margin:0 auto 18px;padding:12px 22px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);line-height:1.1}
+        #cbcAtomModal .ntt b{display:block;font:700 1.7rem/1 Arial,sans-serif;color:#4a6fb3;letter-spacing:1px}
+        #cbcAtomModal .ntt span{display:block;font-size:.95rem;color:#4a6fb3;margin-top:4px}
+        #cbcAtomModal .ntt:hover{box-shadow:0 2px 12px rgba(0,0,0,.3)}
+        #cbcAtomModal .cancel{width:150px;padding:6px;border:1px solid #888;background:#eee;border-radius:3px;cursor:pointer}
+      </style>
+      <div class="box" role="dialog" aria-modal="true" aria-label="NTT Data payment">
+        <div class="spin"></div>
+        <h3>Processing..</h3>
+        <p class="p1">Please do not press back button or hit refresh button.</p>
+        <p class="p2" data-msg>Click on Payment Option to proceed further for making payment</p>
+        <button type="button" class="ntt" data-open title="Pay with NTT Data"><b>NTT DATA</b><span>Payment Services</span></button>
+        <button type="button" class="cancel" data-cancel>Cancel</button>
+      </div>`;
+    document.body.appendChild(m);
+
+    let win = null, timer = null, done = false;
+    const cleanup = () => {
+      if (done) return; done = true;
+      clearInterval(timer);
+      m.remove();
+      document.getElementById('iFrameAtomLoader')?.remove();
+    };
+    const finish = (v) => { cleanup(); resolve(v); };
+    window.addEventListener('beforeunload', () => { done = true; clearInterval(timer); }, { once: true });
+
+    $('[data-cancel]', m).addEventListener('click', () => {
+      try { win && !win.closed && win.close(); } catch (e) { /* ignore */ }
+      finish('cancelled');
+    });
+    $('[data-open]', m).addEventListener('click', () => {
+      // must be opened right here, in the click, or the browser blocks the window
+      win = window.open('', 'atom_insta_pay', 'width=1000,height=720,left=80,top=40,scrollbars=yes,resizable=yes');
+      if (!win) { $('[data-msg]', m).textContent = 'Your browser blocked the payment window. Please allow pop-ups for this site and click again.'; return; }
+      try { win.document.title = 'NTT Data Payment'; win.document.body.innerHTML = '<p style="font-family:Arial;text-align:center;margin-top:80px">Opening NTT Data payment page…</p>'; } catch (e) { /* ignore */ }
+      // placeholder so atomcheckout.js does not build its iframe; the form then targets our window
+      document.querySelectorAll('#atom_jiffy_pay, iframe[name="atom_insta_pay"]').forEach((el) => el.remove());
+      const ph = document.createElement('div');
+      ph.id = 'atom_jiffy_pay';
+      ph.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+      document.body.appendChild(ph);
+      $('[data-open]', m).disabled = true;
+      $('[data-msg]', m).textContent = 'Complete the payment in the NTT Data window. This page updates by itself when you are done.';
+      new AtomPaynetz(atom.options, atom.env);
+      timer = setInterval(() => {
+        const err = document.getElementById('aipayErrorModal');
+        if (err && err.style.display === 'flex') { try { win.close(); } catch (e) { /* ignore */ } finish('error'); return; }
+        if (win.closed) finish('closed');
+      }, 800);
+    });
+  });
+
   const payWithAtom = async (purpose = 'fee') => {
     const j = await call('pay_atom', purpose === 'registration' ? { for: 'registration' } : {});
     if (j.user) { user = j.user; return true; } // already paid
     const AtomPaynetz = await loadAtom(j.atom.script);
-    new AtomPaynetz(j.atom.options, j.atom.env);
     // the popup closes on cancel: give the button back so the student can try again
     const onMsg = (e) => {
-      if (e.data === 'cancelTransaction') { window.removeEventListener('message', onMsg); toast('Payment cancelled. You can try again any time.'); renderApp(); }
+      if (e.data === 'cancelTransaction' || e.data === 'sessionTimeout') {
+        window.removeEventListener('message', onMsg);
+        toast(e.data === 'sessionTimeout' ? 'The payment session timed out. Please try again.' : 'Payment cancelled. You can try again any time.');
+        renderApp();
+      }
+      // NTT Data's separate payment window (Bharat QR etc.) finished on api/atom-return.php and tells this tab where to go
+      if (e.origin === location.origin && e.data && e.data.type === 'cbc-atom-return' && typeof e.data.url === 'string') {
+        window.removeEventListener('message', onMsg);
+        const u = new URL(e.data.url, location.href);
+        if (u.origin === location.origin) location.href = u.href;
+      }
     };
     window.addEventListener('message', onMsg);
-    return null; // the page will reload via the return URL
+    const r = await atomWindowModal(AtomPaynetz, j.atom);
+    window.removeEventListener('message', onMsg);
+    if (r === 'cancelled' || r === 'closed') {
+      // the window may have closed because the payment finished: re-check before saying anything
+      try { const s = await call('me'); if (s.user) user = s.user; } catch (e) { /* ignore */ }
+      const paid = purpose === 'registration' ? user?.data?.registration?.paid : user?.data?.fee?.paid;
+      if (paid) return true;
+      toast(r === 'cancelled' ? 'Payment cancelled. You can try again any time.' : 'The payment window was closed. If you completed the payment, it will show here in a moment.');
+    }
+    return false; // NTT's own error box is showing for 'error'
   };
 
   BIND.fee = (p) => {
@@ -1860,7 +1950,8 @@
       history.replaceState(null, '', location.pathname + location.hash);
       if (forReg && offerAccepted()) { view = 'registration'; renderApp(); }
       toast((forReg ? user.data.registration?.paid : user.data.fee?.paid) ? 'Payment successful — thank you!'
-        : pay === 'pending' ? 'Your payment is being processed by the bank. This step unlocks as soon as it is confirmed.'
+        : pay === 'cancelled' ? 'Payment cancelled. You can try again any time.'
+        : pay === 'pending' ?'Your payment is being processed by the bank. This step unlocks as soon as it is confirmed.'
         : pay === 'error' ? 'We could not confirm this payment. If money was deducted, please contact admissions with your transaction details.'
         : 'The payment did not go through. Please try again.');
     }

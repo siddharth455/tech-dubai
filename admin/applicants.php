@@ -104,19 +104,19 @@ foreach (['fee_pending', 'to_schedule', 'scheduled', 'awaiting', 'disqualified']
 
 page_start('Applicants', $me);
 ?>
-<div class="ad-pagehead">
-  <div><h1>Applicants</h1><p class="ad-muted"><?= $total ?> <?= $filtered ? 'matching' : 'in total' ?><?= $queue ? ' · ' . h(queue_label($queue)) : '' ?><?= $minSteps ? " · completed at least $minSteps step" . ($minSteps > 1 ? 's' : '') : '' ?></p></div>
-  <div class="ad-pagehead-actions"><a class="ad-btn" href="<?= h($url(['export' => 'csv', 'page' => null])) ?>">Export <?= $filtered ? 'these' : 'all' ?> (CSV)</a></div>
+<div class="cp-pagehead">
+  <div><h1>Applicants</h1><p class="cp-muted"><?= $total ?> <?= $filtered ? 'matching' : 'in total' ?><?= $queue ? ' · ' . h(queue_label($queue)) : '' ?><?= $minSteps ? " · completed at least $minSteps step" . ($minSteps > 1 ? 's' : '') : '' ?></p></div>
+  <div class="cp-pagehead-actions"><a class="cp-btn" href="<?= h($url(['export' => 'csv', 'page' => null])) ?>">Export <?= $filtered ? 'these' : 'all' ?> (CSV)</a></div>
 </div>
 
-<div class="ad-chips">
+<div class="cp-chips">
   <a href="<?= h($url(['queue' => '', 'page' => null])) ?>" class="<?= $queue === '' ? 'is-on' : '' ?>">All</a>
   <?php foreach ($queueCounts as $qq => $n): ?>
     <a href="<?= h($url(['queue' => $queue === $qq ? '' : $qq, 'page' => null])) ?>" class="<?= $queue === $qq ? 'is-on' : '' ?> <?= $n ? 'has-items' : '' ?>"><?= h(queue_label($qq)) ?> <b><?= $n ?></b></a>
   <?php endforeach; ?>
 </div>
 
-<form class="ad-filters" method="get">
+<form class="cp-filters" method="get">
   <?php if ($queue): ?><input type="hidden" name="queue" value="<?= h($queue) ?>"><?php endif; ?>
   <?php if ($minSteps): ?><input type="hidden" name="min_steps" value="<?= $minSteps ?>"><?php endif; ?>
   <input type="search" name="q" value="<?= h($q) ?>" placeholder="Search name, mobile, email, city, state or school">
@@ -126,15 +126,15 @@ page_start('Applicants', $me);
   <label>Signed up from <input type="date" name="from" value="<?= h($from) ?>"></label>
   <label>to <input type="date" name="to" value="<?= h($to) ?>"></label>
   <select name="sort" aria-label="Sort"><?php foreach ($sorts as $kk => [$label]): ?><option value="<?= $kk ?>" <?= $sort === $kk ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select>
-  <button class="ad-btn ad-btn--primary">Apply</button>
-  <?php if ($filtered || $sort !== 'new'): ?><a class="ad-btn" href="applicants.php">Clear</a><?php endif; ?>
+  <button class="cp-btn cp-btn--primary">Apply</button>
+  <?php if ($filtered || $sort !== 'new'): ?><a class="cp-btn" href="applicants.php">Clear</a><?php endif; ?>
 </form>
 
-<div class="ad-card ad-table-wrap">
-  <table class="ad-table ad-table--list">
+<div class="cp-card cp-table-wrap">
+  <table class="cp-table cp-table--list">
     <thead><tr><th>Applicant</th><th>Programme · location</th><th>Class 12</th><th>Progress <small>(hover a dot for the date)</small></th><th>CBCAT</th><th>Interview · result</th><th>Next action</th><th>Signed up</th></tr></thead>
     <tbody>
-    <?php if (!$rows): ?><tr><td colspan="8" class="ad-empty"><?= $filtered ? 'No applicants match these filters.' : 'No applicants yet.' ?></td></tr><?php endif; ?>
+    <?php if (!$rows): ?><tr><td colspan="8" class="cp-empty"><?= $filtered ? 'No applicants match these filters.' : 'No applicants yet.' ?></td></tr><?php endif; ?>
     <?php foreach ($rows as $r):
         $d = app_data($r);
         $de = $d['details'] ?? [];
@@ -147,22 +147,22 @@ page_start('Applicants', $me);
         $loc = implode(', ', array_filter([$de['city'] ?? '', $de['state'] ?? '']));
     ?>
       <tr data-href="applicant.php?id=<?= (int) $r['id'] ?>">
-        <td><div class="ad-who"><span class="ad-avatar"><?= h(initials($r['name'])) ?></span><span><a href="applicant.php?id=<?= (int) $r['id'] ?>"><b><?= h($r['name']) ?></b></a><small data-tip="<?= h($r['email']) ?>"><?= h($r['phone']) ?></small><?php if (!empty($r['influencer_id'])): ?><a class="ad-refbadge" href="influencer.php?id=<?= (int) $r['influencer_id'] ?>" data-tip="Came through this influencer's link">via <?= h($infNames[$r['influencer_id']]['name'] ?? $r['referral_code']) ?></a><?php endif; ?></span></div></td>
-        <td><b class="ad-prog"><?= h(program_short($r['program'])) ?></b><small><?= $loc !== '' ? h($loc) : '—' ?></small></td>
-        <td class="ad-num"><?= isset($de['pct12']) && $de['pct12'] !== '' ? h($de['pct12']) . '%' : '<span class="ad-dash">—</span>' ?></td>
-        <td><span class="ad-stage ad-stage--<?= h($r['stage']) ?>"><?= h(stage_label($r['stage'])) ?></span><?= step_dots($r) ?><small class="ad-laststep"><?= (int) $r['steps_done'] ?>/<?= STEP_COUNT ?> · last step <?= h(ago(last_step_at($r))) ?></small></td>
-        <td class="ad-nowrap"><?php
+        <td><div class="cp-who"><span class="cp-avatar"><?= h(initials($r['name'])) ?></span><span><a href="applicant.php?id=<?= (int) $r['id'] ?>"><b><?= h($r['name']) ?></b></a><small data-tip="<?= h($r['email']) ?>"><?= h($r['phone']) ?></small><?php if (!empty($r['influencer_id'])): ?><a class="cp-refbadge" href="influencer.php?id=<?= (int) $r['influencer_id'] ?>" data-tip="Came through this influencer's link">via <?= h($infNames[$r['influencer_id']]['name'] ?? $r['referral_code']) ?></a><?php endif; ?></span></div></td>
+        <td><b class="cp-prog"><?= h(program_short($r['program'])) ?></b><small><?= $loc !== '' ? h($loc) : '—' ?></small></td>
+        <td class="cp-num"><?= isset($de['pct12']) && $de['pct12'] !== '' ? h($de['pct12']) . '%' : '<span class="cp-dash">—</span>' ?></td>
+        <td><span class="cp-stage cp-stage--<?= h($r['stage']) ?>"><?= h(stage_label($r['stage'])) ?></span><?= step_dots($r) ?><small class="cp-laststep"><?= (int) $r['steps_done'] ?>/<?= STEP_COUNT ?> · last step <?= h(ago(last_step_at($r))) ?></small></td>
+        <td class="cp-nowrap"><?php
             echo match ($c['status'] ?? '') {
                 'completed' => '<b>' . (int) ($c['score'] ?? 0) . '</b>/' . (int) ($c['total'] ?? 20),
-                'exempt' => '<span class="ad-yes">Exempt</span>',
-                'in_test' => '<span class="ad-pend">In progress</span>',
-                'disqualified' => '<span class="ad-no">Disqualified</span>',
-                default => '<span class="ad-dash">—</span>',
+                'exempt' => '<span class="cp-yes">Exempt</span>',
+                'in_test' => '<span class="cp-pend">In progress</span>',
+                'disqualified' => '<span class="cp-no">Disqualified</span>',
+                default => '<span class="cp-dash">—</span>',
             };
-            if ($warn) echo ' <small class="ad-warncount" data-tip="Proctoring warnings">⚠ ' . $warn . '</small>';
+            if ($warn) echo ' <small class="cp-warncount" data-tip="Proctoring warnings">⚠ ' . $warn . '</small>';
         ?></td>
-        <td><?= match ($iv['status'] ?? '') { 'completed' => '<span class="ad-yes">✓ Interviewed</span>', 'scheduled' => h(date('d M, g:i A', strtotime($iv['slot']))), default => '<span class="ad-dash">—</span>' } ?><br><?= match ($res) { 'accepted' => '<span class="ad-yes">Accepted</span>', 'waitlist' => '<span class="ad-pend">Waitlist</span>', 'rejected' => '<span class="ad-no">Not selected</span>', default => '' } ?></td>
-        <td><?= $na ? '<span class="ad-action">' . h($na[0]) . '</span>' : '<small class="ad-muted">Waiting on student</small>' ?></td>
+        <td><?= match ($iv['status'] ?? '') { 'completed' => '<span class="cp-yes">✓ Interviewed</span>', 'scheduled' => h(date('d M, g:i A', strtotime($iv['slot']))), default => '<span class="cp-dash">—</span>' } ?><br><?= match ($res) { 'accepted' => '<span class="cp-yes">Accepted</span>', 'waitlist' => '<span class="cp-pend">Waitlist</span>', 'rejected' => '<span class="cp-no">Not selected</span>', default => '' } ?></td>
+        <td><?= $na ? '<span class="cp-action">' . h($na[0]) . '</span>' : '<small class="cp-muted">Waiting on student</small>' ?></td>
         <td><span data-tip="<?= h(dt($r['created_at'])) ?>"><?= h(ago($r['created_at'])) ?></span><small>active <?= h(ago($r['updated_at'])) ?></small></td>
       </tr>
     <?php endforeach; ?>
@@ -171,10 +171,10 @@ page_start('Applicants', $me);
 </div>
 
 <?php if ($pages > 1): ?>
-<nav class="ad-pager">
-  <?php if ($page > 1): ?><a class="ad-btn" href="<?= h($url(['page' => $page - 1])) ?>">← Previous</a><?php endif; ?>
+<nav class="cp-pager">
+  <?php if ($page > 1): ?><a class="cp-btn" href="<?= h($url(['page' => $page - 1])) ?>">← Previous</a><?php endif; ?>
   <span>Page <?= $page ?> of <?= $pages ?></span>
-  <?php if ($page < $pages): ?><a class="ad-btn" href="<?= h($url(['page' => $page + 1])) ?>">Next →</a><?php endif; ?>
+  <?php if ($page < $pages): ?><a class="cp-btn" href="<?= h($url(['page' => $page + 1])) ?>">Next →</a><?php endif; ?>
 </nav>
 <?php endif; ?>
 <?php page_end();

@@ -32,17 +32,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 page_start('Set up admin');
 ?>
-<section class="ad-auth">
+<section class="cp-auth">
   <h1>Create the first admin account</h1>
-  <p class="ad-muted">This page works only once — after an admin exists it is switched off. You can add more admins later from the Admins page.</p>
-  <?php if ($err): ?><div class="ad-flash ad-flash--err"><?= h($err) ?></div><?php endif; ?>
-  <form method="post" class="ad-form">
+  <p class="cp-muted">This page works only once — after an admin exists it is switched off. You can add more admins later from the Admins page.</p>
+  <?php if ($err): ?><div class="cp-flash cp-flash--err"><?= h($err) ?></div><?php endif; ?>
+  <form method="post" class="cp-form">
     <?= csrf_field() ?>
     <label>Your name<input name="name" value="<?= h($v['name']) ?>" required autocomplete="name"></label>
     <label>Username<input name="username" value="<?= h($v['username']) ?>" required autocomplete="username"></label>
     <label>Password <small>(at least 10 characters)</small><input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
     <label>Repeat password<input type="password" name="password2" required minlength="10" autocomplete="new-password"></label>
-    <button class="ad-btn ad-btn--primary">Create admin</button>
+    <button class="cp-btn cp-btn--primary">Create admin</button>
   </form>
 </section>
 <?php page_end();

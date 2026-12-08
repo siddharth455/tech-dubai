@@ -2,7 +2,14 @@
 /*
  * App settings. Server-specific values (database, keys) come from config/env.php.
  */
+/*
+ * Which settings file:
+ *   this Windows computer (Laragon)    → config/env.php       (local database, test fee)
+ *   the live server (Hostinger, Linux) → config/env.live.php  (live database, real fees)
+ * So the same folder works in both places without renaming anything.
+ */
 $envFile = __DIR__ . '/env.php';
+if (PHP_OS_FAMILY !== 'Windows' && is_file(__DIR__ . '/env.live.php')) $envFile = __DIR__ . '/env.live.php';
 if (!is_file($envFile)) {
     http_response_code(500);
     exit('Configuration missing: copy config/env.example.php to config/env.php and fill it in.');
@@ -10,6 +17,7 @@ if (!is_file($envFile)) {
 $env = require $envFile;
 
 return [
+    'env_file'     => basename($envFile),
     'env'          => $env['env'] ?? 'production',
     'base_url'     => rtrim($env['base_url'] ?? '', '/'),
     'db'           => $env['db'],

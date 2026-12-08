@@ -77,16 +77,13 @@ function atom_purpose_from_txn(string $txn): string
 }
 
 /**
- * Ask Atom for a payment token for this student's fee. A token made in the last 10 minutes
- * for the same amount is reused (Atom tokens are short-lived). Returns [token, txnId, amount].
+ * Ask Atom for a payment token for this student's fee. A NEW token (and transaction id) every time:
+ * once a payment option has been tried with a token, NTT Data treats that transaction as used/failed,
+ * so reusing it makes every retry fail. Returns [token, txnId, amount, email, mobile].
  */
 function atom_create_token(array $row, string $purpose = 'fee'): array
 {
-    $fee = app_data($row)[$purpose] ?? [];
     $amount = fee_amount($purpose);
-    if (!empty($fee['atom_token']) && (int) ($fee['order_amount'] ?? 0) === $amount && strtotime((string) ($fee['order_at'] ?? '')) > time() - 600) {
-        return ['token' => $fee['atom_token'], 'txn' => $fee['order'], 'amount' => $amount];
-    }
 
     $d = app_data($row)['details'] ?? [];
     $email = (string) ($d['email'] ?? $row['email'] ?? '');
@@ -133,6 +130,8 @@ function atom_create_token(array $row, string $purpose = 'fee'): array
     }
 
     $token = (string) $j['atomTokenId'];
+    app_log('Atom AUTH ok', ['txn' => $txn, 'amount' => atom_money($amount), 'product' => atom_cfg('product_id'),
+        'status' => $status, 'message' => $j['responseDetails']['txnMessage'] ?? '', 'description' => $j['responseDetails']['txnDescription'] ?? '']);
     save_step((int) $row['id'], $purpose, ['paid' => false, 'gateway' => 'atom', 'order' => $txn, 'atom_token' => $token, 'order_amount' => $amount, 'order_at' => date('c')]);
     return ['token' => $token, 'txn' => $txn, 'amount' => $amount, 'email' => $email, 'mobile' => $mobile];
 }

@@ -38,8 +38,8 @@ Create your admin account once at `http://localhost/dubai-tech/admin/`.
    6. If Pay shows "We could not start the payment", look in `storage/logs/app.log` for `Atom AUTH …` — an empty reply means NTT Data rejected the request (password / domain / activation).
 
 ## Go-live checklist
-1. On the server, upload `config/env.live.php` as **`config/env.php`** and fill in the `db` block. It already has `env` = `production`, `base_url` = `https://careerbuddycollege.com` and the real fees (no ₹1 test fee).
-2. Do **not** upload `config/env.live.php` itself, `.git/`, or the contents of `storage/videos`, `storage/snaps`, `storage/logs` from this computer (those are test data).
+1. Upload the folder as it is — **no renaming**. The site picks its settings by itself: this Windows computer uses `config/env.php` (local database, ₹1 test fee), the live server (Linux) uses `config/env.live.php` (Hostinger database `u361610102_cbc_admissions`, `https://careerbuddycollege.com`, real fees ₹2,500 / ₹50,000). Database password changes go in `config/env.live.php`.
+2. Do **not** upload `.git/`, or the contents of `storage/videos`, `storage/snaps`, `storage/logs` from this computer (those are test data).
 3. Make sure `storage/` (and its sub-folders) is writable, and the site runs on **HTTPS**.
 4. Open `https://careerbuddycollege.com/admin/` once (this creates the empty tables) but **do not** fill in the "create admin" form. Instead import `config/admin-account.sql` in phpMyAdmin: it adds the same admin login as on this computer (same username and password) and nothing else, so the live site starts with no test data.
 5. Set up the cron job for interview reminders (step 8 above).

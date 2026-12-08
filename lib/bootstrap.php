@@ -71,6 +71,25 @@ function db(): PDO
     return $pdo;
 }
 
+/**
+ * A plain explanation when the database can't be reached — safe to show on an error page
+ * (no passwords or server details), so a setup problem on the live server can be fixed without the log.
+ */
+function db_problem(Throwable $e): ?string
+{
+    if (!$e instanceof PDOException) return null;
+    $m = $e->getMessage();
+    $c = cfg('db');
+    $where = ' (settings file: config/' . cfg('env_file') . ', database: ' . $c['name'] . ', user: ' . $c['user'] . ')';
+    if (str_contains($m, '[1045]') || str_contains($m, 'Access denied')) return 'The database refused the username or password' . $where . '. Check the password in the settings file matches the one in the hosting panel.';
+    if (str_contains($m, '[1044]')) return 'The database user has no access to this database' . $where . '. In the hosting panel, make sure the user belongs to the database.';
+    if (str_contains($m, '[1049]') || str_contains($m, 'Unknown database')) return 'The database does not exist' . $where . '. Create it in the hosting panel, or fix the name in the settings file.';
+    if (str_contains($m, '[2002]') || str_contains($m, '[2005]') || str_contains($m, '[2006]')) return 'The database server could not be reached' . $where . '. Check the database host (usually "localhost").';
+    if (str_contains($m, 'could not find driver')) return 'PHP on this server has no MySQL support (pdo_mysql). Turn it on in the hosting panel → PHP extensions.';
+    if (preg_match('/SQLSTATE\[(42|HY)/', $m)) return 'A database command failed while setting up the tables' . $where . ': ' . mb_substr(preg_replace('/^SQLSTATE\[[^\]]+\]:?\s*/', '', $m), 0, 200);
+    return null;
+}
+
 function migrate(PDO $pdo): void
 {
     $pdo->exec('CREATE TABLE IF NOT EXISTS settings (k VARCHAR(50) PRIMARY KEY, v VARCHAR(255) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');

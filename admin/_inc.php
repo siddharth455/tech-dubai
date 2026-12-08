@@ -20,7 +20,10 @@ header('Cache-Control: no-store');
 set_exception_handler(function (Throwable $e) {
     app_log('admin error', ['page' => $_SERVER['SCRIPT_NAME'] ?? '', 'error' => $e->getMessage(), 'at' => $e->getFile() . ':' . $e->getLine()]);
     http_response_code(500);
-    echo '<!doctype html><meta charset="utf-8"><title>Error</title><body style="font-family:sans-serif;padding:40px"><h1>Something went wrong</h1><p>The error was logged in storage/logs/app.log.</p><p><a href="index.php">Back to dashboard</a></p>';
+    $why = db_problem($e);
+    echo '<!doctype html><meta charset="utf-8"><title>Error</title><body style="font-family:sans-serif;padding:40px"><h1>Something went wrong</h1>'
+        . ($why ? '<p style="background:#fdecec;border:1px solid #f5cdcd;padding:12px 16px;border-radius:8px;max-width:760px"><b>Database problem:</b> ' . h($why) . '</p>' : '')
+        . '<p>The error was logged in storage/logs/app.log.</p><p><a href="index.php">Back to dashboard</a></p>';
 });
 
 start_session();
@@ -90,7 +93,7 @@ function require_admin(): array
         if (basename($_SERVER['SCRIPT_NAME'] ?? '') === 'index.php') redirect(admin_home($a));
         http_response_code(403);
         page_start('No access', $a);
-        echo '<section class="ad-card ad-emptystate"><h2>You don’t have access to this page</h2><p class="ad-muted">Your account is a <b>' . h(role_label($a['role'] ?? '')) . '</b>. Ask a full admin if you need access.</p><a class="ad-btn ad-btn--primary" href="' . h(admin_home($a)) . '">Go back</a></section>';
+        echo '<section class="cp-card cp-emptystate"><h2>You don’t have access to this page</h2><p class="cp-muted">Your account is a <b>' . h(role_label($a['role'] ?? '')) . '</b>. Ask a full admin if you need access.</p><a class="cp-btn cp-btn--primary" href="' . h(admin_home($a)) . '">Go back</a></section>';
         page_end();
         exit;
     }
@@ -124,8 +127,8 @@ function page_start(string $title, ?array $admin = null): void
     echo '<link rel="icon" href="../assets/images/cbc-logo-mark.png"><link rel="stylesheet" href="admin.css?v=' . $ver . '"></head>';
 
     if (!$admin) { // login / first-time setup: centred card, no navigation
-        echo '<body class="ad-authpage"><a class="ad-authbrand" href="../index.php"><img src="../assets/images/cbc-logo-mark.png" alt=""><span>Career Buddy College<b>+</b></span></a><main class="ad-main">';
-        if ($f) echo '<div class="ad-flash ad-flash--' . h($f[1]) . '">' . h($f[0]) . '</div>';
+        echo '<body class="cp-authpage"><a class="cp-authbrand" href="../index.php"><img src="../assets/images/cbc-logo-mark.png" alt=""><span>Career Buddy College<b>+</b></span></a><main class="cp-main">';
+        if ($f) echo '<div class="cp-flash cp-flash--' . h($f[1]) . '">' . h($f[0]) . '</div>';
         return;
     }
 
@@ -154,29 +157,29 @@ function page_start(string $title, ?array $admin = null): void
     }
 
     $GLOBALS['ad_shell'] = true;
-    echo '<body class="ad-app"><aside class="ad-side" aria-label="Main menu">';
-    echo '<a class="ad-brand" href="index.php"><img src="../assets/images/cbc-logo-mark.png" alt=""><span>Career Buddy College<b>+</b><em>Admissions admin</em></span></a>';
-    echo '<nav class="ad-nav">';
+    echo '<body class="cp-app"><aside class="cp-side" aria-label="Main menu">';
+    echo '<a class="cp-brand" href="index.php"><img src="../assets/images/cbc-logo-mark.png" alt=""><span>Career Buddy College<b>+</b><em>Admissions admin</em></span></a>';
+    echo '<nav class="cp-nav">';
     foreach ($items as [$href, $label, $icon, $also, $count, $countTip]) {
         $on = in_array($cur, array_merge([$href], $also), true);
         echo '<a href="' . $href . '"' . ($on ? ' class="is-on" aria-current="page"' : '') . '>' . nav_icon($icon) . '<span>' . h($label) . '</span>'
-            . ($count ? '<b class="ad-navcount" data-tip="' . $count . ' ' . h($countTip) . '">' . $count . '</b>' : '') . '</a>';
+            . ($count ? '<b class="cp-navcount" data-tip="' . $count . ' ' . h($countTip) . '">' . $count . '</b>' : '') . '</a>';
     }
     echo '</nav>';
-    echo '<div class="ad-sidefoot"><span class="ad-avatar">' . h(initials($admin['name'])) . '</span><span class="ad-sideme"><b>' . h($admin['name']) . '</b><small>' . h($admin['username']) . ' · ' . h(role_label($admin['role'] ?? 'admin')) . '</small></span>';
-    echo '<form method="post" action="logout.php">' . csrf_field() . '<button class="ad-iconbtn" data-tip="Log out" aria-label="Log out">' . nav_icon('logout') . '</button></form></div>';
-    echo '</aside><div class="ad-body">';
-    echo '<header class="ad-topbar"><form class="ad-search" method="get" action="applicants.php" role="search"><input type="search" name="q" placeholder="Find a student — name, mobile or email" aria-label="Find a student" value="' . ($cur === 'applicants.php' ? h((string) ($_GET['q'] ?? '')) : '') . '"></form>';
-    if (is_local()) echo '<span class="ad-envpill" data-tip="Demo payments allowed. OTP is shown on screen when WhatsApp is not configured.">Developer copy · localhost</span>';
-    echo '<span class="ad-today">' . date('D, d M Y') . '</span></header>';
-    echo '<main class="ad-main">';
-    if ($f) echo '<div class="ad-flash ad-flash--' . h($f[1]) . '">' . h($f[0]) . '</div>';
+    echo '<div class="cp-sidefoot"><span class="cp-avatar">' . h(initials($admin['name'])) . '</span><span class="cp-sideme"><b>' . h($admin['name']) . '</b><small>' . h($admin['username']) . ' · ' . h(role_label($admin['role'] ?? 'admin')) . '</small></span>';
+    echo '<form method="post" action="logout.php">' . csrf_field() . '<button class="cp-iconbtn" data-tip="Log out" aria-label="Log out">' . nav_icon('logout') . '</button></form></div>';
+    echo '</aside><div class="cp-body">';
+    echo '<header class="cp-topbar"><form class="cp-search" method="get" action="applicants.php" role="search"><input type="search" name="q" placeholder="Find a student — name, mobile or email" aria-label="Find a student" value="' . ($cur === 'applicants.php' ? h((string) ($_GET['q'] ?? '')) : '') . '"></form>';
+    if (is_local()) echo '<span class="cp-envpill" data-tip="Demo payments allowed. OTP is shown on screen when WhatsApp is not configured.">Developer copy · localhost</span>';
+    echo '<span class="cp-today">' . date('D, d M Y') . '</span></header>';
+    echo '<main class="cp-main">';
+    if ($f) echo '<div class="cp-flash cp-flash--' . h($f[1]) . '">' . h($f[0]) . '</div>';
 }
 
 function page_end(): void
 {
     $app = !empty($GLOBALS['ad_shell']);
-    echo '</main>' . ($app ? '</div>' : '') . '<div class="ad-tip" id="adTip" role="tooltip" hidden></div><script src="admin.js?v=' . filemtime(__DIR__ . '/admin.js') . '"></script></body></html>';
+    echo '</main>' . ($app ? '</div>' : '') . '<div class="cp-tip" id="cpTip" role="tooltip" hidden></div><script src="admin.js?v=' . filemtime(__DIR__ . '/admin.js') . '"></script></body></html>';
 }
 /* ---------- shared bits for dashboard + list ---------- */
 

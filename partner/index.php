@@ -40,8 +40,8 @@ $caption = "Want a global career in healthcare? Career Buddy College+ is now acc
 
 partner_page_start('My dashboard', $me);
 ?>
-<div class="ad-pagehead">
-  <div><h1>Hi <?= h(explode(' ', $me['name'])[0]) ?> 👋</h1><p class="ad-muted">Here is what you've earned, how you earn more, and how your students are doing.</p></div>
+<div class="cp-pagehead">
+  <div><h1>Hi <?= h(explode(' ', $me['name'])[0]) ?> 👋</h1><p class="cp-muted">Here is what you've earned, how you earn more, and how your students are doing.</p></div>
 </div>
 
 <nav class="pt-jump" aria-label="On this page">
@@ -49,7 +49,7 @@ partner_page_start('My dashboard', $me);
 </nav>
 
 <!-- 1. EARNINGS -->
-<section class="ad-card pt-earn" id="earnings">
+<section class="cp-card pt-earn" id="earnings">
   <div class="pt-earn-total">
     <small>Total you've earned so far</small>
     <b><?= $inr($e['total']) ?></b>
@@ -81,8 +81,8 @@ partner_page_start('My dashboard', $me);
 </section>
 
 <!-- 2. HOW YOU EARN -->
-<section class="ad-card" id="how">
-  <div class="ad-cardhead"><h2>How you earn — in 3 simple steps</h2></div>
+<section class="cp-card" id="how">
+  <div class="cp-cardhead"><h2>How you earn — in 3 simple steps</h2></div>
   <ol class="pt-steps">
     <li><span class="pt-step-n">1</span><div><b>Share your link</b><p>Send your link to students. Anyone who signs up through it is counted as yours automatically — they never need to type a code.</p></div></li>
     <li><span class="pt-step-n">2</span><div><b>Student pays the application fee</b><p>You earn <b class="pt-money"><?= $inr($cc['per_application']) ?></b> per student. Paid on the <b><?= (int) $cc['application_payday'] ?>th of the next month</b>.</p></div></li>
@@ -93,12 +93,12 @@ partner_page_start('My dashboard', $me);
 
 <!-- 3. TRIP -->
 <?php $t = $e['trip']; ?>
-<section class="ad-card pt-trip<?= $t['won'] ? ' is-won' : '' ?>" id="trip">
+<section class="cp-card pt-trip<?= $t['won'] ? ' is-won' : '' ?>" id="trip">
   <div class="pt-trip-head">
     <span class="pt-trip-icon" aria-hidden="true">✈️</span>
     <div>
       <h2><?= $t['won'] ? 'You\'ve earned the ' . h($t['name']) . '! 🎉' : 'Win a free ' . h($t['name']) ?></h2>
-      <p class="ad-muted"><?= $t['won'] ? 'Congratulations — our team will contact you to plan your trip.' : 'Reach <b>both</b> targets below and we\'ll sponsor your trip to Thailand.' ?></p>
+      <p class="cp-muted"><?= $t['won'] ? 'Congratulations — our team will contact you to plan your trip.' : 'Reach <b>both</b> targets below and we\'ll sponsor your trip to Thailand.' ?></p>
     </div>
   </div>
   <div class="pt-progress">
@@ -113,7 +113,7 @@ partner_page_start('My dashboard', $me);
 </section>
 
 <!-- 4. LINK -->
-<section class="ad-card pt-linkcard" id="link">
+<section class="cp-card pt-linkcard" id="link">
   <div class="pt-codebox"><small>Your referral code</small><b class="pt-code"><?= h($me['code']) ?></b><span>Always the same — share your link as many times as you like.</span></div>
   <div class="pt-links">
     <?php foreach (['apply' => ['Apply page link', 'Best for "apply now" posts — opens the application form'], 'home' => ['Website link', 'Opens the Career Buddy College+ homepage']] as $k => [$label, $hint]): ?>
@@ -121,21 +121,21 @@ partner_page_start('My dashboard', $me);
         <label for="lnk-<?= $k ?>"><b><?= $label ?></b><small><?= $hint ?></small></label>
         <div class="pt-linkrow">
           <input id="lnk-<?= $k ?>" type="text" readonly value="<?= h($links[$k]) ?>" onclick="this.select()">
-          <button type="button" class="ad-btn ad-btn--primary" data-copy="#lnk-<?= $k ?>">Copy</button>
+          <button type="button" class="cp-btn cp-btn--primary" data-copy="#lnk-<?= $k ?>">Copy</button>
         </div>
       </div>
     <?php endforeach; ?>
     <div class="pt-share">
-      <a class="ad-btn" target="_blank" rel="noopener" href="https://wa.me/?text=<?= rawurlencode($caption) ?>">Share on WhatsApp</a>
-      <button type="button" class="ad-btn" data-share="<?= h($links['apply']) ?>" data-text="<?= h($caption) ?>">Share…</button>
-      <button type="button" class="ad-btn" data-copytext="<?= h($caption) ?>">Copy caption with link</button>
+      <a class="cp-btn" target="_blank" rel="noopener" href="https://wa.me/?text=<?= rawurlencode($caption) ?>">Share on WhatsApp</a>
+      <button type="button" class="cp-btn" data-share="<?= h($links['apply']) ?>" data-text="<?= h($caption) ?>">Share…</button>
+      <button type="button" class="cp-btn" data-copytext="<?= h($caption) ?>">Copy caption with link</button>
     </div>
   </div>
 </section>
 
 <!-- 5. STUDENTS -->
-<section class="ad-card" id="students">
-  <div class="ad-cardhead"><h2>My students</h2></div>
+<section class="cp-card" id="students">
+  <div class="cp-cardhead"><h2>My students</h2></div>
   <div class="pt-funnel">
     <?php foreach ([
         ['👀', $s['visitors'], 'opened your link'],
@@ -148,19 +148,19 @@ partner_page_start('My dashboard', $me);
       <div class="pt-funnel-step"><span><?= $ic ?></span><b><?= (int) $n ?></b><small><?= $label ?></small></div>
     <?php endforeach; ?>
   </div>
-  <p class="ad-muted" style="font-size:.82rem;margin:14px 0 8px">For the students' privacy, contact details are only visible to the admissions team.</p>
-  <div class="ad-table-wrap">
-  <table class="ad-table">
-    <thead><tr><th>Student</th><th>Course</th><th>Status</th><th>What happens next</th><th class="ad-num">You earned</th></tr></thead>
+  <p class="cp-muted" style="font-size:.82rem;margin:14px 0 8px">For the students' privacy, contact details are only visible to the admissions team.</p>
+  <div class="cp-table-wrap">
+  <table class="cp-table">
+    <thead><tr><th>Student</th><th>Course</th><th>Status</th><th>What happens next</th><th class="cp-num">You earned</th></tr></thead>
     <tbody>
-    <?php if (!$students): ?><tr><td colspan="5" class="ad-empty">No students yet — share your link to get started.</td></tr><?php endif; ?>
+    <?php if (!$students): ?><tr><td colspan="5" class="cp-empty">No students yet — share your link to get started.</td></tr><?php endif; ?>
     <?php foreach ($students as $r): [$kind, $status, $next] = $studentStatus($r); $got = $e['by_student'][(int) $r['id']] ?? 0; ?>
       <tr>
-        <td><div class="ad-who"><span class="ad-avatar"><?= h(initials($r['name'])) ?></span><div><b><?= h(partner_student_name($r['name'])) ?></b><small class="ad-muted">joined <?= h(dt($r['created_at'], 'd M Y')) ?></small></div></div></td>
+        <td><div class="cp-who"><span class="cp-avatar"><?= h(initials($r['name'])) ?></span><div><b><?= h(partner_student_name($r['name'])) ?></b><small class="cp-muted">joined <?= h(dt($r['created_at'], 'd M Y')) ?></small></div></div></td>
         <td><?= h(program_short($r['program'])) ?></td>
         <td><span class="pt-status pt-status--<?= $kind ?>"><?= h($status) ?></span></td>
         <td><small><?= h($next) ?></small></td>
-        <td class="ad-num"><?= $got ? '<b>' . $inr($got) . '</b>' : '<span class="ad-dash">—</span>' ?></td>
+        <td class="cp-num"><?= $got ? '<b>' . $inr($got) . '</b>' : '<span class="cp-dash">—</span>' ?></td>
       </tr>
     <?php endforeach; ?>
     </tbody>
@@ -169,19 +169,19 @@ partner_page_start('My dashboard', $me);
 </section>
 
 <!-- 6. HISTORY -->
-<section class="ad-card" id="history">
-  <div class="ad-cardhead"><h2>Payment history</h2></div>
-  <p class="ad-muted ad-cardsub">Every amount you've earned and the date it is paid.</p>
-  <div class="ad-table-wrap">
-  <table class="ad-table">
-    <thead><tr><th>Student</th><th>Earned for</th><th class="ad-num">Amount</th><th>Earned on</th><th>Payment</th></tr></thead>
+<section class="cp-card" id="history">
+  <div class="cp-cardhead"><h2>Payment history</h2></div>
+  <p class="cp-muted cp-cardsub">Every amount you've earned and the date it is paid.</p>
+  <div class="cp-table-wrap">
+  <table class="cp-table">
+    <thead><tr><th>Student</th><th>Earned for</th><th class="cp-num">Amount</th><th>Earned on</th><th>Payment</th></tr></thead>
     <tbody>
-    <?php if (!$e['lines']): ?><tr><td colspan="5" class="ad-empty">Nothing yet — you earn <?= $inr($cc['per_application']) ?> as soon as a student from your link pays the application fee.</td></tr><?php endif; ?>
+    <?php if (!$e['lines']): ?><tr><td colspan="5" class="cp-empty">Nothing yet — you earn <?= $inr($cc['per_application']) ?> as soon as a student from your link pays the application fee.</td></tr><?php endif; ?>
     <?php foreach ($e['lines'] as $l): $done = $l['release'] < $today; ?>
       <tr>
-        <td><b><?= h(partner_student_name($l['student'])) ?></b> <small class="ad-muted"><?= h(program_short($l['program'])) ?></small></td>
-        <td><?= $l['type'] === 'admission' ? '🎓 Admission <small class="ad-muted">' . h(admission_round_label($l['round'])) . '</small>' : '💳 Application' ?></td>
-        <td class="ad-num"><b><?= $inr($l['amount']) ?></b></td>
+        <td><b><?= h(partner_student_name($l['student'])) ?></b> <small class="cp-muted"><?= h(program_short($l['program'])) ?></small></td>
+        <td><?= $l['type'] === 'admission' ? '🎓 Admission <small class="cp-muted">' . h(admission_round_label($l['round'])) . '</small>' : '💳 Application' ?></td>
+        <td class="cp-num"><b><?= $inr($l['amount']) ?></b></td>
         <td><?= h(dt($l['at'], 'd M Y')) ?></td>
         <td><?= $done ? '<span class="pt-status pt-status--ok">Released ' . h(dt($l['release'], 'd M')) . '</span>' : '<span class="pt-status pt-status--wait">' . ($l['type'] === 'admission' ? 'By ' : 'On ') . h(dt($l['release'], 'd M Y')) . '</span>' ?></td>
       </tr>
@@ -192,23 +192,23 @@ partner_page_start('My dashboard', $me);
 </section>
 
 <!-- 7. RATES -->
-<section class="ad-row ad-row--2-1" id="rates">
-  <div class="ad-card">
-    <div class="ad-cardhead"><h2>Admission payout rates</h2><span class="ad-pill ad-pill--ok">Now: <?= h(admission_round_label($curRound)) ?></span></div>
-    <p class="ad-muted ad-cardsub">What you earn when a student confirms admission. The highlighted column applies right now. Plus <?= $inr($cc['per_application']) ?> for every application.</p>
-    <div class="ad-table-wrap"><table class="ad-table pt-payout">
-      <thead><tr><th>Course</th><?php foreach ([1, 3, 5] as $rr): ?><th class="ad-num<?= $rr === $curPair ? ' is-cur' : '' ?>">Rounds <?= $rr ?> &amp; <?= $rr + 1 ?></th><?php endforeach; ?></tr></thead>
+<section class="cp-row cp-row--2-1" id="rates">
+  <div class="cp-card">
+    <div class="cp-cardhead"><h2>Admission payout rates</h2><span class="cp-pill cp-pill--ok">Now: <?= h(admission_round_label($curRound)) ?></span></div>
+    <p class="cp-muted cp-cardsub">What you earn when a student confirms admission. The highlighted column applies right now. Plus <?= $inr($cc['per_application']) ?> for every application.</p>
+    <div class="cp-table-wrap"><table class="cp-table pt-payout">
+      <thead><tr><th>Course</th><?php foreach ([1, 3, 5] as $rr): ?><th class="cp-num<?= $rr === $curPair ? ' is-cur' : '' ?>">Rounds <?= $rr ?> &amp; <?= $rr + 1 ?></th><?php endforeach; ?></tr></thead>
       <tbody>
       <?php foreach ($cc['admission'] as $pk => $rounds): ?>
-        <tr><td><b><?= h(['bsc' => 'B.Sc. Nursing', 'gnm' => 'GNM', 'bpt' => 'BPT'][$pk] ?? $pk) ?></b><small class="ad-muted">Global Track · fee approx. <?= $inr($cc['indicative_fee'][$pk] ?? 0) ?></small></td>
-          <?php foreach ([1, 3, 5] as $rr): ?><td class="ad-num<?= $rr === $curPair ? ' is-cur' : '' ?>"><?= $inr($rounds[$rr] ?? 0) ?></td><?php endforeach; ?></tr>
+        <tr><td><b><?= h(['bsc' => 'B.Sc. Nursing', 'gnm' => 'GNM', 'bpt' => 'BPT'][$pk] ?? $pk) ?></b><small class="cp-muted">Global Track · fee approx. <?= $inr($cc['indicative_fee'][$pk] ?? 0) ?></small></td>
+          <?php foreach ([1, 3, 5] as $rr): ?><td class="cp-num<?= $rr === $curPair ? ' is-cur' : '' ?>"><?= $inr($rounds[$rr] ?? 0) ?></td><?php endforeach; ?></tr>
       <?php endforeach; ?>
       </tbody>
     </table></div>
   </div>
-  <div class="ad-card pt-notes">
-    <div class="ad-cardhead"><h2>Payment rules</h2></div>
-    <ul class="ad-list">
+  <div class="cp-card pt-notes">
+    <div class="cp-cardhead"><h2>Payment rules</h2></div>
+    <ul class="cp-list">
       <li><b>Application payouts</b> (<?= $inr($cc['per_application']) ?> each) are released on the <b><?= (int) $cc['application_payday'] ?>th of every month</b> for applications completed in the previous month.</li>
       <li><b>Full admission payouts</b> are released <b>within <?= (int) $cc['admission_days'] ?> days</b> of the full payment made by the student.</li>
       <li>An <b>application</b> counts once the student pays the application fee. An <b>admission</b> counts once the student pays the registration fee and confirms their seat.</li>

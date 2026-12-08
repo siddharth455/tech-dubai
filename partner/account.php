@@ -18,11 +18,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 partner_page_start('Account', $me);
 ?>
-<div class="ad-pagehead"><div><h1>Account</h1><p class="ad-muted">Your partner details. To change your name, email or phone, contact the Career Buddy College+ team.</p></div></div>
-<div class="ad-grid">
-  <div class="ad-col">
-    <section class="ad-card"><h2>Your details</h2>
-      <dl class="ad-kv">
+<div class="cp-pagehead"><div><h1>Account</h1><p class="cp-muted">Your partner details. To change your name, email or phone, contact the Career Buddy College+ team.</p></div></div>
+<div class="cp-grid">
+  <div class="cp-col">
+    <section class="cp-card"><h2>Your details</h2>
+      <dl class="cp-kv">
         <div><dt>Name</dt><dd><?= h($me['name']) ?></dd></div>
         <div><dt>Email (login)</dt><dd><?= h($me['email']) ?></dd></div>
         <div><dt>Phone</dt><dd><?= h($me['phone'] ?: '—') ?></dd></div>
@@ -32,13 +32,13 @@ partner_page_start('Account', $me);
       </dl>
     </section>
   </div>
-  <aside class="ad-col ad-col--side">
-    <section class="ad-card"><h2>Change password</h2>
-      <form method="post" class="ad-form"><?= csrf_field() ?>
+  <aside class="cp-col cp-col--side">
+    <section class="cp-card"><h2>Change password</h2>
+      <form method="post" class="cp-form"><?= csrf_field() ?>
         <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
         <label>New password<input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
         <label>Repeat new password<input type="password" name="new2" required minlength="8" autocomplete="new-password"></label>
-        <button class="ad-btn ad-btn--primary">Change password</button></form>
+        <button class="cp-btn cp-btn--primary">Change password</button></form>
     </section>
   </aside>
 </div>

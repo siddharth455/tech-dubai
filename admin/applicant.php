@@ -6,7 +6,7 @@ $me = require_admin();
 
 $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 $row = applicant_by_id($id);
-if (!$row) { http_response_code(404); page_start('Not found', $me); echo '<section class="ad-card ad-emptystate"><h2>Applicant not found</h2><p class="ad-muted">There is no application with this number.</p><a class="ad-btn ad-btn--primary" href="applicants.php">Back to applicants</a></section>'; page_end(); exit; }
+if (!$row) { http_response_code(404); page_start('Not found', $me); echo '<section class="cp-card cp-emptystate"><h2>Applicant not found</h2><p class="cp-muted">There is no application with this number.</p><a class="cp-btn cp-btn--primary" href="applicants.php">Back to applicants</a></section>'; page_end(); exit; }
 $row = cbcat_finalize_if_expired($row);
 
 /* ---------------- actions ---------------- */
@@ -150,11 +150,11 @@ $crm->execute([$id]);
 $crmRows = $crm->fetchAll();
 
 $kv = function (array $pairs) {
-    echo '<dl class="ad-kv">';
-    foreach ($pairs as $k => $v) echo '<div><dt>' . h($k) . '</dt><dd>' . ($v === '' || $v === null ? '<span class="ad-muted">—</span>' : h($v)) . '</dd></div>';
+    echo '<dl class="cp-kv">';
+    foreach ($pairs as $k => $v) echo '<div><dt>' . h($k) . '</dt><dd>' . ($v === '' || $v === null ? '<span class="cp-muted">—</span>' : h($v)) . '</dd></div>';
     echo '</dl>';
 };
-$badge = fn(bool $done, string $txt) => '<span class="ad-pill ' . ($done ? 'ad-pill--ok' : '') . '">' . h($txt) . '</span>';
+$badge = fn(bool $done, string $txt) => '<span class="cp-pill ' . ($done ? 'cp-pill--ok' : '') . '">' . h($txt) . '</span>';
 
 page_start($row['name'], $me);
 ?>
@@ -169,39 +169,39 @@ $stepDate = [
 $timeline = step_timeline($row);
 $logRows = $log->fetchAll();
 ?>
-<p class="ad-crumbs"><a href="applicants.php">← Applicants</a></p>
+<p class="cp-crumbs"><a href="applicants.php">← Applicants</a></p>
 
-<section class="ad-card ad-profile">
-  <div class="ad-profile-main">
-    <span class="ad-avatar ad-avatar--lg"><?= h(initials($row['name'])) ?></span>
+<section class="cp-card cp-profile">
+  <div class="cp-profile-main">
+    <span class="cp-avatar cp-avatar--lg"><?= h(initials($row['name'])) ?></span>
     <div>
       <h1><?= h($de['name'] ?? $row['name']) ?></h1>
-      <p class="ad-muted"><?= h(cfg('programs')[$row['program']]['label'] ?? $row['program']) ?> · Applicant #<?= (int) $row['id'] ?></p>
-      <div class="ad-contact">
-        <a class="ad-btn ad-btn--small" href="tel:+91<?= h($row['phone']) ?>">📞 +91 <?= h($row['phone']) ?></a>
-        <a class="ad-btn ad-btn--small" href="https://wa.me/91<?= h($row['phone']) ?>" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="ad-btn ad-btn--small" href="mailto:<?= h($row['email']) ?>">✉ <?= h($row['email']) ?></a>
-        <?php if (!empty($de['parentPhone'])): ?><a class="ad-btn ad-btn--small" href="tel:+91<?= h($de['parentPhone']) ?>">Parent: <?= h($de['parentPhone']) ?></a><?php endif; ?>
+      <p class="cp-muted"><?= h(cfg('programs')[$row['program']]['label'] ?? $row['program']) ?> · Applicant #<?= (int) $row['id'] ?></p>
+      <div class="cp-contact">
+        <a class="cp-btn cp-btn--small" href="tel:+91<?= h($row['phone']) ?>">📞 +91 <?= h($row['phone']) ?></a>
+        <a class="cp-btn cp-btn--small" href="https://wa.me/91<?= h($row['phone']) ?>" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="cp-btn cp-btn--small" href="mailto:<?= h($row['email']) ?>">✉ <?= h($row['email']) ?></a>
+        <?php if (!empty($de['parentPhone'])): ?><a class="cp-btn cp-btn--small" href="tel:+91<?= h($de['parentPhone']) ?>">Parent: <?= h($de['parentPhone']) ?></a><?php endif; ?>
       </div>
     </div>
   </div>
-  <div class="ad-profile-side">
-    <span class="ad-stage ad-stage--<?= h($row['stage']) ?>"><?= h(stage_label($row['stage'])) ?></span>
+  <div class="cp-profile-side">
+    <span class="cp-stage cp-stage--<?= h($row['stage']) ?>"><?= h(stage_label($row['stage'])) ?></span>
     <small><?= (int) $row['steps_done'] ?> of <?= journey_closed($d) ? STEP_COUNT - 1 : STEP_COUNT ?> steps done</small>
   </div>
 
-  <dl class="ad-facts">
+  <dl class="cp-facts">
     <div><dt>Location</dt><dd><?= $loc !== '' ? h($loc) : '—' ?></dd></div>
     <div><dt>Class 12</dt><dd><?= !empty($de['pct12']) ? h($de['pct12']) . '%' . (!empty($de['board']) ? ' · ' . h($de['board']) : '') : '—' ?></dd></div>
-    <div><dt>Fee</dt><dd><?= !empty($d['fee']['paid']) ? '<span class="ad-yes">✓ Paid ₹' . number_format((float) $d['fee']['amount']) . '</span>' : '<span class="ad-pend">Not paid</span>' ?></dd></div>
+    <div><dt>Fee</dt><dd><?= !empty($d['fee']['paid']) ? '<span class="cp-yes">✓ Paid ₹' . number_format((float) $d['fee']['amount']) . '</span>' : '<span class="cp-pend">Not paid</span>' ?></dd></div>
     <div><dt>CBCAT</dt><dd><?= match ($c['status'] ?? '') {
         'completed' => '<b>' . (int) ($c['score'] ?? 0) . '</b> / ' . (int) ($c['total'] ?? 100) . ($warnNow ? ' · ⚠ ' . $warnNow . ' warning' . ($warnNow > 1 ? 's' : '') : ''),
-        'exempt' => '<span class="ad-yes">Exempt</span>', 'in_test' => '<span class="ad-pend">Taking it now</span>',
-        'disqualified' => '<span class="ad-no">Disqualified</span>', default => '—' } ?></dd></div>
-    <div><dt>Interview</dt><dd><?= match ($iv['status'] ?? '') { 'completed' => '<span class="ad-yes">✓ Done</span>' . (!empty($iv['rating']) ? ' · ' . h($iv['rating']) . '/5' : ''), 'scheduled' => h(date('d M, g:i A', strtotime($iv['slot']))), default => '—' } ?></dd></div>
-    <div><dt>Result</dt><dd><?= match ($res['decision'] ?? '') { 'accepted' => '<span class="ad-yes">Accepted</span>', 'waitlist' => '<span class="ad-pend">Waitlist</span>', 'rejected' => '<span class="ad-no">Not selected</span>', default => '—' } ?></dd></div>
-    <?php if (offer_accepted($d)): ?><div><dt>Registration fee</dt><dd><?= !empty($d['registration']['paid']) ? '<span class="ad-yes">✓ Paid ₹' . number_format((float) $d['registration']['amount']) . '</span>' : '<span class="ad-pend">Not paid</span>' ?></dd></div><?php endif; ?>
-    <div><dt>Source</dt><dd><?php if (!empty($row['influencer_id']) && ($refInf = influencer_by_id((int) $row['influencer_id']))): ?><a href="influencer.php?id=<?= (int) $refInf['id'] ?>"><?= h($refInf['name']) ?></a> <small class="ad-muted">(<?= h($refInf['code']) ?>)</small><?php else: ?>Direct<?php endif; ?></dd></div>
+        'exempt' => '<span class="cp-yes">Exempt</span>', 'in_test' => '<span class="cp-pend">Taking it now</span>',
+        'disqualified' => '<span class="cp-no">Disqualified</span>', default => '—' } ?></dd></div>
+    <div><dt>Interview</dt><dd><?= match ($iv['status'] ?? '') { 'completed' => '<span class="cp-yes">✓ Done</span>' . (!empty($iv['rating']) ? ' · ' . h($iv['rating']) . '/5' : ''), 'scheduled' => h(date('d M, g:i A', strtotime($iv['slot']))), default => '—' } ?></dd></div>
+    <div><dt>Result</dt><dd><?= match ($res['decision'] ?? '') { 'accepted' => '<span class="cp-yes">Accepted</span>', 'waitlist' => '<span class="cp-pend">Waitlist</span>', 'rejected' => '<span class="cp-no">Not selected</span>', default => '—' } ?></dd></div>
+    <?php if (offer_accepted($d)): ?><div><dt>Registration fee</dt><dd><?= !empty($d['registration']['paid']) ? '<span class="cp-yes">✓ Paid ₹' . number_format((float) $d['registration']['amount']) . '</span>' : '<span class="cp-pend">Not paid</span>' ?></dd></div><?php endif; ?>
+    <div><dt>Source</dt><dd><?php if (!empty($row['influencer_id']) && ($refInf = influencer_by_id((int) $row['influencer_id']))): ?><a href="influencer.php?id=<?= (int) $refInf['id'] ?>"><?= h($refInf['name']) ?></a> <small class="cp-muted">(<?= h($refInf['code']) ?>)</small><?php else: ?>Direct<?php endif; ?></dd></div>
     <div><dt>Signed up</dt><dd><?= h(dt($row['created_at'], 'd M Y')) ?></dd></div>
     <div><dt>Last login</dt><dd><?= h(ago($row['last_login_at'])) ?></dd></div>
   </dl>
@@ -209,19 +209,19 @@ $logRows = $log->fetchAll();
 </section>
 
 <?php if ($na): ?>
-  <a class="ad-nextaction" href="#sec-<?= h($na[1]) ?>"><span>Next action</span><b><?= h($na[0]) ?></b><em>Go to section ↓</em></a>
+  <a class="cp-nextaction" href="#sec-<?= h($na[1]) ?>"><span>Next action</span><b><?= h($na[0]) ?></b><em>Go to section ↓</em></a>
 <?php elseif ($row['stage'] !== 'done'): ?>
-  <div class="ad-nextaction ad-nextaction--wait"><span>Status</span><b>Waiting for the student to complete “<?= h(STEP_TITLES[current_step($d)]) ?>”</b></div>
+  <div class="cp-nextaction cp-nextaction--wait"><span>Status</span><b>Waiting for the student to complete “<?= h(STEP_TITLES[current_step($d)]) ?>”</b></div>
 <?php endif; ?>
 
 
-<section class="ad-card ad-journey">
-  <div class="ad-cardhead"><h2>Application journey</h2><small class="ad-muted">Every step with the exact date and time, and how long it took after the previous one</small></div>
-  <ol class="ad-jsteps">
-    <li class="is-done"><span class="ad-jdot">✓</span><div><b>Signed up</b><small><?= h(dt($row['created_at'])) ?></small><em><?= !empty($row['influencer_id']) ? 'via ' . h($refInf['name'] ?? $row['referral_code']) . "'s link" : 'came directly' ?></em></div></li>
+<section class="cp-card cp-journey">
+  <div class="cp-cardhead"><h2>Application journey</h2><small class="cp-muted">Every step with the exact date and time, and how long it took after the previous one</small></div>
+  <ol class="cp-jsteps">
+    <li class="is-done"><span class="cp-jdot">✓</span><div><b>Signed up</b><small><?= h(dt($row['created_at'])) ?></small><em><?= !empty($row['influencer_id']) ? 'via ' . h($refInf['name'] ?? $row['referral_code']) . "'s link" : 'came directly' ?></em></div></li>
     <?php $prev = $row['created_at']; foreach ($timeline as $t): if (!empty($t['na'])) continue; ?>
       <li class="<?= $t['done'] ? 'is-done' : ($t['blocked'] ? 'is-blocked' : ($t['current'] ? 'is-now' : '')) ?>">
-        <span class="ad-jdot"><?= $t['done'] ? '✓' : ($t['blocked'] ? '✕' : $t['n']) ?></span>
+        <span class="cp-jdot"><?= $t['done'] ? '✓' : ($t['blocked'] ? '✕' : $t['n']) ?></span>
         <div><a href="#sec-<?= $t['id'] ?>"><b><?= $t['n'] ?>. <?= h($t['title']) ?></b></a>
           <small><?= $t['at'] ? h(dt($t['at'])) : ($t['blocked'] ? 'Disqualified' : ($t['current'] ? 'In progress — waiting since ' . h(ago($prev)) : ($t['done'] ? 'Done (time not recorded)' : 'Not reached yet'))) ?></small>
           <?php if ($t['at'] && $prev): ?><em data-tip="Time between the previous step and this one">took <?= h(duration_between($prev, $t['at'])) ?></em><?php endif; ?>
@@ -232,10 +232,10 @@ $logRows = $log->fetchAll();
   </ol>
 </section>
 
-<div class="ad-grid">
-<div class="ad-col">
+<div class="cp-grid">
+<div class="cp-col">
 
-  <section class="ad-card" id="sec-details"><h2>1. Student details <?= $badge(step_done('details', $d), step_done('details', $d) ? 'Submitted ' . dt($de['at'] ?? null, 'd M') : 'Not submitted') ?></h2>
+  <section class="cp-card" id="sec-details"><h2>1. Student details <?= $badge(step_done('details', $d), step_done('details', $d) ? 'Submitted ' . dt($de['at'] ?? null, 'd M') : 'Not submitted') ?></h2>
     <?php $kv([
         'Full name' => $de['name'] ?? $row['name'], 'Date of birth' => $de['dob'] ?? '', 'Gender' => $de['gender'] ?? '', 'Email' => $de['email'] ?? $row['email'],
         'State' => $de['state'] ?? '', 'District' => $de['district'] ?? '', 'City' => $de['city'] ?? '',
@@ -245,38 +245,38 @@ $logRows = $log->fetchAll();
     ]); ?>
   </section>
 
-  <section class="ad-card" id="sec-fee"><h2>2. Application fee <?= $badge(!empty($d['fee']['paid']), !empty($d['fee']['paid']) ? 'Paid' : 'Not paid') ?></h2>
+  <section class="cp-card" id="sec-fee"><h2>2. Application fee <?= $badge(!empty($d['fee']['paid']), !empty($d['fee']['paid']) ? 'Paid' : 'Not paid') ?></h2>
     <?php if (!empty($d['fee']['paid'])): $kv(['Amount' => '₹' . number_format((float) $d['fee']['amount']), 'Reference' => $d['fee']['txn'] ?? '', 'Razorpay order' => $d['fee']['order'] ?? '', 'Method' => $d['fee']['method'] ?? '', 'Date' => dt($d['fee']['at'] ?? null), 'Confirmed by' => $d['fee']['by'] ?? 'Online']); ?>
-      <form method="post" onsubmit="return confirm('Remove this payment?')"><?= csrf_field() ?><input type="hidden" name="do" value="fee_undo"><button class="ad-btn ad-btn--small">Undo payment</button></form>
+      <form method="post" onsubmit="return confirm('Remove this payment?')"><?= csrf_field() ?><input type="hidden" name="do" value="fee_undo"><button class="cp-btn cp-btn--small">Undo payment</button></form>
     <?php elseif (step_unlocked('fee', $d)): ?>
-      <form method="post" class="ad-inline">
+      <form method="post" class="cp-inline">
         <?= csrf_field() ?><input type="hidden" name="do" value="fee_paid">
         <label>Amount (₹)<input type="number" name="amount" value="<?= (int) cfg('app_fee') ?>" min="0" required></label>
         <label>Method<select name="method"><option>UPI</option><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Other</option></select></label>
         <label>Reference / UTR<input name="ref" placeholder="Transaction ID"></label>
-        <button class="ad-btn ad-btn--primary">Mark fee as paid</button>
+        <button class="cp-btn cp-btn--primary">Mark fee as paid</button>
       </form>
-    <?php else: ?><p class="ad-muted">Waiting for Student Details.</p><?php endif; ?>
+    <?php else: ?><p class="cp-muted">Waiting for Student Details.</p><?php endif; ?>
   </section>
 
-  <section class="ad-card" id="sec-profiling"><h2>3. Profiling form <?= $badge(step_done('profiling', $d), step_done('profiling', $d) ? 'Submitted' : 'Not submitted') ?></h2>
+  <section class="cp-card" id="sec-profiling"><h2>3. Profiling form <?= $badge(step_done('profiling', $d), step_done('profiling', $d) ? 'Submitted' : 'Not submitted') ?></h2>
     <?php if ($d['profiling']): $p = $d['profiling']; ?>
-      <h3>Why healthcare?</h3><p class="ad-text"><?= nl2br(h($p['why'] ?? '')) ?></p>
-      <h3>Proudest achievement</h3><p class="ad-text"><?= nl2br(h($p['achievement'] ?? '')) ?></p>
+      <h3>Why healthcare?</h3><p class="cp-text"><?= nl2br(h($p['why'] ?? '')) ?></p>
+      <h3>Proudest achievement</h3><p class="cp-text"><?= nl2br(h($p['achievement'] ?? '')) ?></p>
       <?php $kv(['Activities' => implode(', ', $p['activities'] ?? []), 'International tracks' => implode(', ', $p['countries'] ?? []), 'Career goal' => $p['goal'] ?? '',
         'Languages' => $p['languages'] ?? '', 'NEET' => trim(($p['neet'] ?? '') . (!empty($p['neetScore']) ? " · score {$p['neetScore']}" : '')), 'Decision maker' => $p['influence'] ?? '', 'Heard about us' => $p['source'] ?? '']); ?>
-    <?php else: ?><p class="ad-muted">Not started.</p><?php endif; ?>
+    <?php else: ?><p class="cp-muted">Not started.</p><?php endif; ?>
   </section>
 
-  <section class="ad-card" id="sec-video"><h2>4. Video essay <?= $badge(step_done('video', $d), step_done('video', $d) ? 'Submitted' : 'Not submitted') ?></h2>
+  <section class="cp-card" id="sec-video"><h2>4. Video essay <?= $badge(step_done('video', $d), step_done('video', $d) ? 'Submitted' : 'Not submitted') ?></h2>
     <?php if (!empty($d['video']['file'])): $v = $d['video']; ?>
-      <video class="ad-video" controls preload="metadata" src="media.php?video=<?= $id ?>"></video>
+      <video class="cp-video" controls preload="metadata" src="media.php?video=<?= $id ?>"></video>
       <?php $kv(['Method' => ($v['method'] ?? '') === 'record' ? 'Recorded in browser' : 'Uploaded', 'Duration' => !empty($v['duration']) ? round((float) $v['duration']) . ' sec' : '', 'Size' => round(($v['size'] ?? 0) / 1048576, 1) . ' MB', 'Submitted' => dt($v['at'] ?? null)]); ?>
-      <a class="ad-btn ad-btn--small" href="media.php?video=<?= $id ?>&amp;download=1">Download video</a>
-    <?php else: ?><p class="ad-muted">No video yet.</p><?php endif; ?>
+      <a class="cp-btn cp-btn--small" href="media.php?video=<?= $id ?>&amp;download=1">Download video</a>
+    <?php else: ?><p class="cp-muted">No video yet.</p><?php endif; ?>
   </section>
 
-  <section class="ad-card" id="sec-cbcat"><h2>5. CBCAT test
+  <section class="cp-card" id="sec-cbcat"><h2>5. CBCAT test
     <?= $badge(step_done('cbcat', $d), match ($c['status'] ?? '') { 'completed' => 'Completed', 'exempt' => 'Exempt (Class 12 ≥ ' . cfg('cbcat_exempt_pct') . '%)', 'in_test' => 'In progress now', 'disqualified' => 'Disqualified', default => 'Not taken' }) ?></h2>
     <?php if (in_array($c['status'] ?? '', ['completed', 'disqualified', 'in_test'], true)):
         $paper = $c['paper'] ?? ($c['session']['paper'] ?? []);
@@ -287,21 +287,21 @@ $logRows = $log->fetchAll();
                 'Attempted' => count($ans) . ' / ' . $sc['total'], 'Track' => CBCAT_TRACK_NAMES[$c['track'] ?? ''] ?? '—',
                 'Attempt' => $attempt, 'Started' => dt($c['startedAt'] ?? null),
                 'Finished' => ($c['status'] === 'in_test' ? 'In progress' : dt($c['at'] ?? null)) . (!empty($c['auto']) ? ' (time ran out)' : '')]); ?>
-      <table class="ad-sectable">
+      <table class="cp-sectable">
         <thead><tr><th>Section</th><th>Correct</th><th>Attempted</th><th></th></tr></thead>
         <tbody>
         <?php foreach ($sc['sections'] as $sk => $sv): ?>
           <tr><td><?= h(cbcat_section_name($sk, $c['track'] ?? null)) ?></td><td><b><?= $sv['correct'] ?></b> / <?= $sv['total'] ?></td><td><?= $sv['answered'] ?></td>
-            <td><div class="ad-bar" data-tip="<?= round($sv['correct'] / max(1, $sv['total']) * 100) ?>% correct"><span style="width:<?= round($sv['correct'] / max(1, $sv['total']) * 100) ?>%"></span></div></td></tr>
+            <td><div class="cp-bar" data-tip="<?= round($sv['correct'] / max(1, $sv['total']) * 100) ?>% correct"><span style="width:<?= round($sv['correct'] / max(1, $sv['total']) * 100) ?>%"></span></div></td></tr>
         <?php endforeach; ?>
         </tbody>
       </table>
-      <p class="ad-muted" style="font-size:.8rem">The student cannot see these marks. They appear on the student's page only after you publish the admission result.</p>
-      <details class="ad-details"><summary>Show all <?= count($paper) ?> questions with the student's answers</summary>
+      <p class="cp-muted" style="font-size:.8rem">The student cannot see these marks. They appear on the student's page only after you publish the admission result.</p>
+      <details class="cp-details"><summary>Show all <?= count($paper) ?> questions with the student's answers</summary>
         <?php $lastSec = null; foreach ($paper as $i => $it): $q = CBCAT_BANK[$it['id']] ?? null; if (!$q) continue;
             $a = $ans[(string) $i] ?? null;
             if ($q['s'] !== $lastSec): $lastSec = $q['s']; ?>
-              <?= $i ? '</ol>' : '' ?><h3><?= h(cbcat_section_name($q['s'], $c['track'] ?? null)) ?></h3><ol class="ad-answers" start="<?= $i + 1 ?>">
+              <?= $i ? '</ol>' : '' ?><h3><?= h(cbcat_section_name($q['s'], $c['track'] ?? null)) ?></h3><ol class="cp-answers" start="<?= $i + 1 ?>">
             <?php endif; ?>
           <li class="<?= $a === null ? 'is-skip' : (cbcat_is_correct($it, $a) ? 'is-right' : 'is-wrong') ?>"><b><?= h($q['q']) ?></b>
             <span><?= $a === null ? 'Not answered' : 'Answered: ' . h($q['o'][$it['p'][(int) $a]] ?? '?') ?><?= !cbcat_is_correct($it, $a) ? ' · Correct: ' . h($q['o'][$q['a']]) : ' ✓' ?></span></li>
@@ -315,95 +315,95 @@ $logRows = $log->fetchAll();
     <?php endif; ?>
     <?php if ($violations): ?>
       <h3>Proctoring violations</h3>
-      <div class="ad-viol">
+      <div class="cp-viol">
       <?php foreach ($violations as $vv): ?>
         <figure class="<?= (int) $vv['attempt'] !== $attempt ? 'is-old' : '' ?>">
-          <?php if ($vv['snapshot']): ?><a href="media.php?snap=<?= (int) $vv['id'] ?>" target="_blank"><img src="media.php?snap=<?= (int) $vv['id'] ?>" alt="Snapshot" loading="lazy"></a><?php else: ?><div class="ad-nosnap">No image</div><?php endif; ?>
+          <?php if ($vv['snapshot']): ?><a href="media.php?snap=<?= (int) $vv['id'] ?>" target="_blank"><img src="media.php?snap=<?= (int) $vv['id'] ?>" alt="Snapshot" loading="lazy"></a><?php else: ?><div class="cp-nosnap">No image</div><?php endif; ?>
           <figcaption><b><?= h($vv['message']) ?></b><small>Attempt <?= (int) $vv['attempt'] ?> · <?= h(dt($vv['created_at'], 'd M, g:i:s A')) ?></small></figcaption>
         </figure>
       <?php endforeach; ?>
       </div>
     <?php endif; ?>
     <?php if (in_array($c['status'] ?? '', ['disqualified', 'completed'], true)): ?>
-      <form method="post" onsubmit="return confirm('Let this applicant take the CBCAT again? Their current result will be replaced.')"><?= csrf_field() ?><input type="hidden" name="do" value="cbcat_reattempt"><button class="ad-btn ad-btn--small">Allow a re-attempt</button></form>
+      <form method="post" onsubmit="return confirm('Let this applicant take the CBCAT again? Their current result will be replaced.')"><?= csrf_field() ?><input type="hidden" name="do" value="cbcat_reattempt"><button class="cp-btn cp-btn--small">Allow a re-attempt</button></form>
     <?php endif; ?>
   </section>
 
-  <section class="ad-card" id="sec-interview"><h2>6. Interview <?= $badge(($iv['status'] ?? '') === 'completed', match ($iv['status'] ?? '') { 'completed' => 'Completed', 'scheduled' => 'Scheduled', default => 'Not scheduled' }) ?></h2>
+  <section class="cp-card" id="sec-interview"><h2>6. Interview <?= $badge(($iv['status'] ?? '') === 'completed', match ($iv['status'] ?? '') { 'completed' => 'Completed', 'scheduled' => 'Scheduled', default => 'Not scheduled' }) ?></h2>
     <?php if (!empty($iv['slot'])) $kv(['Slot' => dt($iv['slot'], 'D d M Y, g:i A'), 'Meeting link' => $iv['link'] ?? '', 'Notes' => $iv['notes'] ?? '', 'Rating' => $iv['rating'] ?? '', 'By' => $iv['by'] ?? 'Booked by the student']); ?>
-    <?php if (!empty($iv['link']) && ($iv['status'] ?? '') === 'scheduled'): ?><p style="margin:12px 0 0"><a class="ad-btn ad-btn--primary" href="<?= h($iv['link']) ?>" target="_blank" rel="noopener">Join interview</a> <small class="ad-muted" style="display:inline">The student was emailed this link and sees it on their page.</small></p>
-    <?php elseif (($iv['status'] ?? '') === 'scheduled'): ?><div class="ad-nextaction" style="margin:12px 0 0"><span>Action needed</span><b>Create a Google Meet link for this interview and paste it below, then press Save. The student and the team are emailed automatically.</b></div><?php endif; ?>
+    <?php if (!empty($iv['link']) && ($iv['status'] ?? '') === 'scheduled'): ?><p style="margin:12px 0 0"><a class="cp-btn cp-btn--primary" href="<?= h($iv['link']) ?>" target="_blank" rel="noopener">Join interview</a> <small class="cp-muted" style="display:inline">The student was emailed this link and sees it on their page.</small></p>
+    <?php elseif (($iv['status'] ?? '') === 'scheduled'): ?><div class="cp-nextaction" style="margin:12px 0 0"><span>Action needed</span><b>Create a Google Meet link for this interview and paste it below, then press Save. The student and the team are emailed automatically.</b></div><?php endif; ?>
     <?php if (step_unlocked('interview', $d) && ($iv['status'] ?? '') !== 'completed'): ?>
-      <form method="post" class="ad-inline">
+      <form method="post" class="cp-inline">
         <?= csrf_field() ?><input type="hidden" name="do" value="interview_schedule">
         <label>Date &amp; time<input type="datetime-local" name="slot" required value="<?= !empty($iv['slot']) ? h(date('Y-m-d\TH:i', strtotime($iv['slot']))) : '' ?>"></label>
         <label>Google Meet link <small>(create it in Google Meet / Calendar, paste it here)</small><input type="url" name="link" placeholder="https://meet.google.com/abc-defg-hij" value="<?= h($iv['link'] ?? '') ?>"></label>
-        <button class="ad-btn ad-btn--primary"><?= ($iv['status'] ?? '') === 'scheduled' ? 'Save' : 'Schedule' ?></button>
+        <button class="cp-btn cp-btn--primary"><?= ($iv['status'] ?? '') === 'scheduled' ? 'Save' : 'Schedule' ?></button>
       </form>
       <?php if (($iv['status'] ?? '') === 'scheduled'): ?>
-      <form method="post" class="ad-form ad-form--tight">
+      <form method="post" class="cp-form cp-form--tight">
         <?= csrf_field() ?><input type="hidden" name="do" value="interview_done">
         <label>Interview notes<textarea name="notes" rows="3" placeholder="Communication, motivation, fit…"></textarea></label>
         <label>Rating<select name="rating"><option value="">—</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
-        <button class="ad-btn ad-btn--primary">Mark interview completed</button>
+        <button class="cp-btn cp-btn--primary">Mark interview completed</button>
       </form>
       <?php endif; ?>
-    <?php elseif (!step_unlocked('interview', $d)): ?><p class="ad-muted">Available after the CBCAT.</p><?php endif; ?>
+    <?php elseif (!step_unlocked('interview', $d)): ?><p class="cp-muted">Available after the CBCAT.</p><?php endif; ?>
   </section>
 
-  <section class="ad-card" id="sec-result"><h2>7. Admission result <?= $badge(!empty($res['decision']), ['accepted' => 'Accepted', 'waitlist' => 'Waitlisted', 'rejected' => 'Not selected'][$res['decision'] ?? ''] ?? 'Pending') ?></h2>
+  <section class="cp-card" id="sec-result"><h2>7. Admission result <?= $badge(!empty($res['decision']), ['accepted' => 'Accepted', 'waitlist' => 'Waitlisted', 'rejected' => 'Not selected'][$res['decision'] ?? ''] ?? 'Pending') ?></h2>
     <?php if (!empty($res['decision'])): $kv(['Decision' => ucfirst($res['decision']), 'Published' => dt($res['at'] ?? null), 'Note' => $res['note'] ?? '', 'By' => $res['by'] ?? '']); ?>
-      <?php if (offer_accepted($d)): ?><p><a class="ad-btn ad-btn--small" href="../offer-letter.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">View / download offer letter</a></p><?php endif; ?>
-      <form method="post" onsubmit="return confirm('Withdraw this result? The applicant will see \'under review\' again.')"><?= csrf_field() ?><input type="hidden" name="do" value="result_undo"><button class="ad-btn ad-btn--small">Withdraw result</button></form>
+      <?php if (offer_accepted($d)): ?><p><a class="cp-btn cp-btn--small" href="../offer-letter.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">View / download offer letter</a></p><?php endif; ?>
+      <form method="post" onsubmit="return confirm('Withdraw this result? The applicant will see \'under review\' again.')"><?= csrf_field() ?><input type="hidden" name="do" value="result_undo"><button class="cp-btn cp-btn--small">Withdraw result</button></form>
     <?php elseif (step_unlocked('result', $d)): ?>
-      <form method="post" class="ad-inline" onsubmit="return confirm('Publish this result? The applicant will see it immediately.')">
+      <form method="post" class="cp-inline" onsubmit="return confirm('Publish this result? The applicant will see it immediately.')">
         <?= csrf_field() ?><input type="hidden" name="do" value="result">
         <label>Decision<select name="decision" required><option value="">Choose…</option><option value="accepted">Accepted — offer</option><option value="waitlist">Waitlist</option><option value="rejected">Not selected</option></select></label>
         <label>Internal note<input name="note" placeholder="Optional"></label>
-        <button class="ad-btn ad-btn--primary">Publish result</button>
+        <button class="cp-btn cp-btn--primary">Publish result</button>
       </form>
-    <?php else: ?><p class="ad-muted">Available after the interview is completed.</p><?php endif; ?>
+    <?php else: ?><p class="cp-muted">Available after the interview is completed.</p><?php endif; ?>
   </section>
 
   <?php $reg = $d['registration'] ?? []; ?>
-  <section class="ad-card" id="sec-registration"><h2>8. Registration fee <?= $badge(!empty($reg['paid']), !empty($reg['paid']) ? 'Paid' : (offer_accepted($d) ? 'Not paid' : 'Only after an offer')) ?></h2>
+  <section class="cp-card" id="sec-registration"><h2>8. Registration fee <?= $badge(!empty($reg['paid']), !empty($reg['paid']) ? 'Paid' : (offer_accepted($d) ? 'Not paid' : 'Only after an offer')) ?></h2>
     <?php if (!empty($reg['paid'])): $kv(['Amount' => '₹' . number_format((float) $reg['amount']), 'Reference' => $reg['txn'] ?? '', 'Order' => $reg['order'] ?? '', 'Method' => $reg['method'] ?? '', 'Admission round' => !empty($reg['round']) ? 'Round ' . (int) $reg['round'] : '', 'Date' => dt($reg['at'] ?? null), 'Confirmed by' => $reg['by'] ?? 'Online']); ?>
-      <form method="post" onsubmit="return confirm('Remove this registration fee payment?')"><?= csrf_field() ?><input type="hidden" name="do" value="registration_undo"><button class="ad-btn ad-btn--small">Undo payment</button></form>
+      <form method="post" onsubmit="return confirm('Remove this registration fee payment?')"><?= csrf_field() ?><input type="hidden" name="do" value="registration_undo"><button class="cp-btn cp-btn--small">Undo payment</button></form>
     <?php elseif (offer_accepted($d)): ?>
-      <p class="ad-muted">₹<?= number_format(fee_amount('registration')) ?> to confirm the seat. The student can pay online from their application page; record an offline payment here.</p>
-      <form method="post" class="ad-inline">
+      <p class="cp-muted">₹<?= number_format(fee_amount('registration')) ?> to confirm the seat. The student can pay online from their application page; record an offline payment here.</p>
+      <form method="post" class="cp-inline">
         <?= csrf_field() ?><input type="hidden" name="do" value="registration_paid">
         <label>Amount (₹)<input type="number" name="amount" value="<?= fee_amount('registration') ?>" min="0" required></label>
         <label>Method<select name="method"><option>UPI</option><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Cheque / DD</option><option>Other</option></select></label>
         <label>Reference / UTR<input name="ref" placeholder="Transaction ID"></label>
-        <button class="ad-btn ad-btn--primary">Mark registration fee as paid</button>
+        <button class="cp-btn cp-btn--primary">Mark registration fee as paid</button>
       </form>
-    <?php else: ?><p class="ad-muted">Only for applicants who are accepted (offer of admission).</p><?php endif; ?>
+    <?php else: ?><p class="cp-muted">Only for applicants who are accepted (offer of admission).</p><?php endif; ?>
   </section>
 </div>
 
-<aside class="ad-col ad-col--side">
-  <section class="ad-card"><h2>Add a note</h2>
-    <form method="post" class="ad-form ad-form--tight"><?= csrf_field() ?><input type="hidden" name="do" value="note">
-      <textarea name="note" rows="3" maxlength="500" placeholder="Call notes, follow-ups…" required></textarea><button class="ad-btn">Save note</button></form>
+<aside class="cp-col cp-col--side">
+  <section class="cp-card"><h2>Add a note</h2>
+    <form method="post" class="cp-form cp-form--tight"><?= csrf_field() ?><input type="hidden" name="do" value="note">
+      <textarea name="note" rows="3" maxlength="500" placeholder="Call notes, follow-ups…" required></textarea><button class="cp-btn">Save note</button></form>
   </section>
 
-  <section class="ad-card"><h2>CRM (ExtraaEdge)</h2>
-    <?php if (!$crmRows): ?><p class="ad-muted">No lead sent yet.</p><?php endif; ?>
-    <ul class="ad-list">
+  <section class="cp-card"><h2>CRM (ExtraaEdge)</h2>
+    <?php if (!$crmRows): ?><p class="cp-muted">No lead sent yet.</p><?php endif; ?>
+    <ul class="cp-list">
     <?php foreach ($crmRows as $l): ?>
-      <li><span class="ad-pill <?= $l['ok'] ? 'ad-pill--ok' : 'ad-pill--err' ?>"><?= $l['ok'] ? 'Sent' : 'Not sent' ?></span> <?= h(ucfirst($l['stage'])) ?> · <?= h(dt($l['created_at'], 'd M, g:i A')) ?>
+      <li><span class="cp-pill <?= $l['ok'] ? 'cp-pill--ok' : 'cp-pill--err' ?>"><?= $l['ok'] ? 'Sent' : 'Not sent' ?></span> <?= h(ucfirst($l['stage'])) ?> · <?= h(dt($l['created_at'], 'd M, g:i A')) ?>
         <?php if (!$l['ok']): ?><small><?= h(mb_substr((string) $l['response'], 0, 140)) ?> (<?= (int) $l['attempts'] ?> tries)</small><?php endif; ?></li>
     <?php endforeach; ?>
     </ul>
-    <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="crm_resend"><button class="ad-btn ad-btn--small">Send lead to CRM again</button></form>
+    <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="crm_resend"><button class="cp-btn cp-btn--small">Send lead to CRM again</button></form>
   </section>
 
-  <section class="ad-card"><h2>Activity <small class="ad-muted"><?= count($logRows) ?></small></h2>
-    <div class="ad-chips ad-chips--sm" data-logfilter>
+  <section class="cp-card"><h2>Activity <small class="cp-muted"><?= count($logRows) ?></small></h2>
+    <div class="cp-chips cp-chips--sm" data-logfilter>
       <a href="#" class="is-on" data-f="">All</a><a href="#" data-f="step">Steps</a><a href="#" data-f="test">CBCAT</a><a href="#" data-f="login">Logins</a><a href="#" data-f="admin">By admins</a>
     </div>
-    <ul class="ad-timeline" data-loglist>
+    <ul class="cp-timeline" data-loglist>
     <?php foreach ($logRows as $l): ?>
       <li class="<?= $l['action'] === 'note' ? 'is-note' : '' ?>" data-kind="<?= h(activity_kind($l['action'], (bool) $l['admin_id'])) ?>"><b><?= h(activity_label($l['action'])) ?></b><?= $l['details'] !== '' ? ' — ' . h($l['details']) : '' ?>
         <small><?= h(dt($l['created_at'], 'd M, g:i A')) ?><?= $l['admin'] ? ' · ' . h($l['admin']) : '' ?></small></li>

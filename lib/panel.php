@@ -69,17 +69,17 @@ function chart_columns(array $points, string $title, string $unit = ''): string
     $step = $max <= 4 ? 1 : (int) ceil($max / 4);
     $top = $step * (int) ceil($max / $step);
     $n = count($points);
-    $out = '<figure class="ad-chart" aria-label="' . h($title) . '"><div class="ad-cols" style="--n:' . $n . '">';
-    $out .= '<div class="ad-grid-lines">';
+    $out = '<figure class="cp-chart" aria-label="' . h($title) . '"><div class="cp-cols" style="--n:' . $n . '">';
+    $out .= '<div class="cp-grid-lines">';
     for ($v = $top; $v >= 0; $v -= $step) $out .= '<span style="bottom:' . ($v / $top * 100) . '%"><i>' . $v . '</i></span>';
-    $out .= '</div><div class="ad-vbars">';
+    $out .= '</div><div class="cp-vbars">';
     $every = max(1, (int) ceil($n / 8));
     foreach ($points as $i => [$label, $val, $tip]) {
-        $out .= '<div class="ad-vbar" tabindex="0" data-tip="' . h($tip) . '"><span class="ad-vbar-fill' . ($val ? '' : ' is-zero') . '" style="height:' . ($val / $top * 100) . '%"></span>'
+        $out .= '<div class="cp-vbar" tabindex="0" data-tip="' . h($tip) . '"><span class="cp-vbar-fill' . ($val ? '' : ' is-zero') . '" style="height:' . ($val / $top * 100) . '%"></span>'
             . '<em' . ((($n - 1 - $i) % $every === 0) ? '' : ' class="is-hidden"') . '>' . h($label) . '</em></div>'; // counted from the newest, so labels never collide
     }
     $out .= '</div></div>';
-    $out .= '<details class="ad-tableview"><summary>Show as table</summary><table><tr><th>' . h($title) . '</th><th>' . h($unit ?: 'Count') . '</th></tr>';
+    $out .= '<details class="cp-tableview"><summary>Show as table</summary><table><tr><th>' . h($title) . '</th><th>' . h($unit ?: 'Count') . '</th></tr>';
     foreach ($points as [$label, $val, $tip]) $out .= '<tr><td>' . h($tip) . '</td><td>' . (int) $val . '</td></tr>';
     return $out . '</table></details></figure>';
 }
@@ -87,13 +87,13 @@ function chart_columns(array $points, string $title, string $unit = ''): string
 /** Horizontal bar list (one series): [[label, value, extra text, link?], ...] */
 function chart_bars(array $rows, ?int $max = null, string $empty = 'No data yet.'): string
 {
-    if (!$rows) return '<p class="ad-muted ad-empty-chart">' . h($empty) . '</p>';
+    if (!$rows) return '<p class="cp-muted cp-empty-chart">' . h($empty) . '</p>';
     $max = $max ?? max(1, ...array_map(fn($r) => $r[1], $rows));
-    $out = '<ul class="ad-hbars">';
+    $out = '<ul class="cp-hbars">';
     foreach ($rows as $r) {
         [$label, $val, $extra] = $r + [2 => ''];
         $href = $r[3] ?? null;
-        $inner = '<span class="ad-hbar-label">' . h($label) . '</span><span class="ad-hbar-track"><span class="ad-hbar-fill" style="width:' . ($max ? max($val ? 1.5 : 0, $val / $max * 100) : 0) . '%"></span></span><span class="ad-hbar-val"><b>' . (int) $val . '</b>' . ($extra !== '' ? ' <small>' . h($extra) . '</small>' : '') . '</span>';
+        $inner = '<span class="cp-hbar-label">' . h($label) . '</span><span class="cp-hbar-track"><span class="cp-hbar-fill" style="width:' . ($max ? max($val ? 1.5 : 0, $val / $max * 100) : 0) . '%"></span></span><span class="cp-hbar-val"><b>' . (int) $val . '</b>' . ($extra !== '' ? ' <small>' . h($extra) . '</small>' : '') . '</span>';
         $out .= '<li' . ($href ? '' : ' class="no-link" tabindex="0"') . ' data-tip="' . h($label . ': ' . $val . ($extra !== '' ? ' (' . $extra . ')' : '')) . '">' . ($href ? '<a href="' . h($href) . '">' . $inner . '</a>' : $inner) . '</li>';
     }
     return $out . '</ul>';
@@ -102,7 +102,7 @@ function chart_bars(array $rows, ?int $max = null, string $empty = 'No data yet.
 /** one dot per step: green = done (hover shows date/time), outlined = current step, grey = not reached */
 function step_dots(array $row, bool $withDates = true): string
 {
-    $out = '<span class="ad-dots" aria-label="Step progress">';
+    $out = '<span class="cp-dots" aria-label="Step progress">';
     foreach (step_timeline($row) as $s) {
         if (!empty($s['na'])) continue; // registration fee: only for students who got an offer
         $cls = $s['done'] ? 'is-done' : ($s['blocked'] ? 'is-blocked' : ($s['current'] ? 'is-now' : ''));

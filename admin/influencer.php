@@ -6,7 +6,7 @@ $me = require_admin();
 
 $id = (int) ($_GET['id'] ?? 0);
 $inf = influencer_by_id($id);
-if (!$inf) { http_response_code(404); page_start('Not found', $me); echo '<section class="ad-card ad-emptystate"><h2>Consultant not found</h2><p class="ad-muted">This consultant may have been removed.</p><a class="ad-btn ad-btn--primary" href="influencers.php">Back to consultants</a></section>'; page_end(); exit; }
+if (!$inf) { http_response_code(404); page_start('Not found', $me); echo '<section class="cp-card cp-emptystate"><h2>Consultant not found</h2><p class="cp-muted">This consultant may have been removed.</p><a class="cp-btn cp-btn--primary" href="influencers.php">Back to consultants</a></section>'; page_end(); exit; }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     csrf_check();
@@ -80,65 +80,65 @@ foreach ($students as $r) $atStep[$r['stage']] = ($atStep[$r['stage']] ?? 0) + 1
 
 page_start($inf['name'], $me);
 ?>
-<p class="ad-crumbs"><a href="influencers.php">← Consultants</a></p>
+<p class="cp-crumbs"><a href="influencers.php">← Consultants</a></p>
 
 <?php if ($newPw): ?>
-  <div class="ad-flash">
+  <div class="cp-flash">
     <b>Login details for <?= h($inf['name']) ?> — copy them now, the password won't be shown again:</b><br>
     Partner panel: <b><?= h(cfg('base_url')) ?>/partner/</b> · Email: <b><?= h($inf['email']) ?></b> · Password: <b class="pt-code" style="font-size:1rem"><?= h($newPw) ?></b><br>
     <small>Share these privately (e.g. on WhatsApp). They can change the password from their Account page.</small>
   </div>
 <?php endif; ?>
 
-<section class="ad-card ad-profile">
-  <div class="ad-profile-main">
-    <span class="ad-avatar ad-avatar--lg"><?= h(initials($inf['name'])) ?></span>
+<section class="cp-card cp-profile">
+  <div class="cp-profile-main">
+    <span class="cp-avatar cp-avatar--lg"><?= h(initials($inf['name'])) ?></span>
     <div>
       <h1><?= h($inf['name']) ?></h1>
-      <p class="ad-muted"><?= h(trim($inf['platform'] . ' ' . $inf['handle']) ?: 'Consultant') ?> · since <?= h(dt($inf['created_at'], 'd M Y')) ?> · last login <?= h(ago($inf['last_login_at'])) ?></p>
-      <div class="ad-contact">
-        <?php if ($inf['phone']): ?><a class="ad-btn ad-btn--small" href="tel:+91<?= h($inf['phone']) ?>">📞 +91 <?= h($inf['phone']) ?></a><a class="ad-btn ad-btn--small" target="_blank" rel="noopener" href="https://wa.me/91<?= h($inf['phone']) ?>">WhatsApp</a><?php endif; ?>
-        <a class="ad-btn ad-btn--small" href="mailto:<?= h($inf['email']) ?>">✉ <?= h($inf['email']) ?></a>
+      <p class="cp-muted"><?= h(trim($inf['platform'] . ' ' . $inf['handle']) ?: 'Consultant') ?> · since <?= h(dt($inf['created_at'], 'd M Y')) ?> · last login <?= h(ago($inf['last_login_at'])) ?></p>
+      <div class="cp-contact">
+        <?php if ($inf['phone']): ?><a class="cp-btn cp-btn--small" href="tel:+91<?= h($inf['phone']) ?>">📞 +91 <?= h($inf['phone']) ?></a><a class="cp-btn cp-btn--small" target="_blank" rel="noopener" href="https://wa.me/91<?= h($inf['phone']) ?>">WhatsApp</a><?php endif; ?>
+        <a class="cp-btn cp-btn--small" href="mailto:<?= h($inf['email']) ?>">✉ <?= h($inf['email']) ?></a>
       </div>
     </div>
   </div>
-  <div class="ad-profile-side"><?= $inf['active'] ? '<span class="ad-stage ad-stage--done">Active</span>' : '<span class="ad-stage ad-stage--disqualified">Paused</span>' ?></div>
+  <div class="cp-profile-side"><?= $inf['active'] ? '<span class="cp-stage cp-stage--done">Active</span>' : '<span class="cp-stage cp-stage--disqualified">Paused</span>' ?></div>
   <div class="pt-linkcard" style="grid-column:1/-1;margin:0">
     <div class="pt-codebox"><small>Referral code (permanent)</small><b class="pt-code"><?= h($inf['code']) ?></b><span>Every link they share carries this code.</span></div>
     <div class="pt-links">
       <?php foreach (['apply' => 'Apply page link', 'home' => 'Website link'] as $k => $label): ?>
         <div class="pt-link"><label for="l-<?= $k ?>"><b><?= $label ?></b></label>
-          <div class="pt-linkrow"><input id="l-<?= $k ?>" readonly value="<?= h($links[$k]) ?>" onclick="this.select()"><button type="button" class="ad-btn" onclick="navigator.clipboard.writeText(document.getElementById('l-<?= $k ?>').value);this.textContent='Copied ✓'">Copy</button></div></div>
+          <div class="pt-linkrow"><input id="l-<?= $k ?>" readonly value="<?= h($links[$k]) ?>" onclick="this.select()"><button type="button" class="cp-btn" onclick="navigator.clipboard.writeText(document.getElementById('l-<?= $k ?>').value);this.textContent='Copied ✓'">Copy</button></div></div>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section class="ad-kpis">
-  <div class="ad-kpi ad-kpi--hero"><small>Students referred</small><b><?= $s['signups'] ?></b><span><?= $s['signups_week'] ?> in the last 7 days</span></div>
-  <div class="ad-kpi"><small>Link visitors</small><b><?= $s['visitors'] ?></b><span><?= $pct($s['signups'], $s['visitors']) ?>% signed up</span></div>
-  <div class="ad-kpi"><small>Fee paid</small><b><?= $s['paid'] ?></b><span><?= $pct($s['paid'], $s['signups']) ?>% of referrals</span></div>
-  <div class="ad-kpi"><small>CBCAT done</small><b><?= $s['tested'] ?></b><span><?= $s['interviewed'] ?> interviewed</span></div>
-  <div class="ad-kpi"><small>Offers made</small><b><?= $s['offers'] ?></b><span><?= $pct($s['offers'], $s['signups']) ?>% of referrals</span></div>
+<section class="cp-kpis">
+  <div class="cp-kpi cp-kpi--hero"><small>Students referred</small><b><?= $s['signups'] ?></b><span><?= $s['signups_week'] ?> in the last 7 days</span></div>
+  <div class="cp-kpi"><small>Link visitors</small><b><?= $s['visitors'] ?></b><span><?= $pct($s['signups'], $s['visitors']) ?>% signed up</span></div>
+  <div class="cp-kpi"><small>Fee paid</small><b><?= $s['paid'] ?></b><span><?= $pct($s['paid'], $s['signups']) ?>% of referrals</span></div>
+  <div class="cp-kpi"><small>CBCAT done</small><b><?= $s['tested'] ?></b><span><?= $s['interviewed'] ?> interviewed</span></div>
+  <div class="cp-kpi"><small>Offers made</small><b><?= $s['offers'] ?></b><span><?= $pct($s['offers'], $s['signups']) ?>% of referrals</span></div>
 </section>
 
 <?php $e = consultant_earnings($id); $t = $e['trip']; ?>
-<section class="ad-kpis">
-  <div class="ad-kpi ad-kpi--hero"><small>Consultant earnings</small><b><?= inr($e['total']) ?></b><span><?= inr($e['upcoming']) ?> not yet due for release</span></div>
-  <div class="ad-kpi"><small>Applications (fee paid)</small><b><?= inr($e['application_total']) ?></b><span><?= (int) $e['applications'] ?> × <?= inr(cfg('consultant.per_application')) ?> · next payout <?= h(date('d M', strtotime($e['next_application_date']))) ?>: <?= inr($e['next_application_amount']) ?></span></div>
-  <div class="ad-kpi"><small>Admissions confirmed</small><b><?= inr($e['admission_total']) ?></b><span><?= (int) $e['admissions'] ?> admission<?= $e['admissions'] === 1 ? '' : 's' ?> · released within <?= (int) cfg('consultant.admission_days') ?> days</span></div>
-  <div class="ad-kpi"><small><?= h($t['name']) ?></small><b><?= $t['won'] ? '🎉 Won' : (int) $e['applications'] . '/' . (int) $t['applications'] ?></b><span><?= $t['won'] ? 'Both targets reached' : 'applications · ' . (int) $e['admissions'] . '/' . (int) $t['admissions'] . ' admissions' ?></span></div>
+<section class="cp-kpis">
+  <div class="cp-kpi cp-kpi--hero"><small>Consultant earnings</small><b><?= inr($e['total']) ?></b><span><?= inr($e['upcoming']) ?> not yet due for release</span></div>
+  <div class="cp-kpi"><small>Applications (fee paid)</small><b><?= inr($e['application_total']) ?></b><span><?= (int) $e['applications'] ?> × <?= inr(cfg('consultant.per_application')) ?> · next payout <?= h(date('d M', strtotime($e['next_application_date']))) ?>: <?= inr($e['next_application_amount']) ?></span></div>
+  <div class="cp-kpi"><small>Admissions confirmed</small><b><?= inr($e['admission_total']) ?></b><span><?= (int) $e['admissions'] ?> admission<?= $e['admissions'] === 1 ? '' : 's' ?> · released within <?= (int) cfg('consultant.admission_days') ?> days</span></div>
+  <div class="cp-kpi"><small><?= h($t['name']) ?></small><b><?= $t['won'] ? '🎉 Won' : (int) $e['applications'] . '/' . (int) $t['applications'] ?></b><span><?= $t['won'] ? 'Both targets reached' : 'applications · ' . (int) $e['admissions'] . '/' . (int) $t['admissions'] . ' admissions' ?></span></div>
 </section>
 <?php if ($e['lines']): ?>
-<section class="ad-card ad-table-wrap" style="margin-bottom:18px">
-  <div class="ad-cardhead" style="padding:18px 20px 0"><h2>Payouts owed to <?= h($inf['name']) ?></h2></div>
-  <table class="ad-table">
-    <thead><tr><th>Student</th><th>For</th><th class="ad-num">Amount</th><th>Earned on</th><th>Release</th></tr></thead>
+<section class="cp-card cp-table-wrap" style="margin-bottom:18px">
+  <div class="cp-cardhead" style="padding:18px 20px 0"><h2>Payouts owed to <?= h($inf['name']) ?></h2></div>
+  <table class="cp-table">
+    <thead><tr><th>Student</th><th>For</th><th class="cp-num">Amount</th><th>Earned on</th><th>Release</th></tr></thead>
     <tbody>
     <?php foreach ($e['lines'] as $l): ?>
-      <tr><td><?= h($l['student']) ?> <small class="ad-muted"><?= h(program_short($l['program'])) ?></small></td>
+      <tr><td><?= h($l['student']) ?> <small class="cp-muted"><?= h(program_short($l['program'])) ?></small></td>
         <td><?= $l['type'] === 'admission' ? 'Full admission · ' . h(admission_round_label($l['round'])) : 'Application' ?></td>
-        <td class="ad-num"><b><?= inr($l['amount']) ?></b></td><td><?= h(dt($l['at'], 'd M Y')) ?></td>
+        <td class="cp-num"><b><?= inr($l['amount']) ?></b></td><td><?= h(dt($l['at'], 'd M Y')) ?></td>
         <td><?= ($l['type'] === 'admission' ? 'By ' : 'On ') . h(dt($l['release'], 'd M Y')) ?></td></tr>
     <?php endforeach; ?>
     </tbody>
@@ -146,29 +146,29 @@ page_start($inf['name'], $me);
 </section>
 <?php endif; ?>
 
-<section class="ad-row ad-row--2-1">
-  <div class="ad-card"><div class="ad-cardhead"><h2>Sign-ups per day</h2></div><p class="ad-muted ad-cardsub">Last 30 days · hover a bar for link visits that day</p>
+<section class="cp-row cp-row--2-1">
+  <div class="cp-card"><div class="cp-cardhead"><h2>Sign-ups per day</h2></div><p class="cp-muted cp-cardsub">Last 30 days · hover a bar for link visits that day</p>
     <?= chart_columns(array_map(fn($d) => [date('d M', strtotime($d['date'])), $d['signups'], date('D d M', strtotime($d['date'])) . ': ' . $d['signups'] . ' sign-up' . ($d['signups'] === 1 ? '' : 's') . ' · ' . $d['clicks'] . ' link visit' . ($d['clicks'] === 1 ? '' : 's')], $daily), 'Sign-ups per day', 'Sign-ups') ?>
   </div>
-  <div class="ad-card"><div class="ad-cardhead"><h2>Manage</h2></div>
-    <form method="post" class="ad-form ad-form--tight"><?= csrf_field() ?><input type="hidden" name="do" value="edit">
+  <div class="cp-card"><div class="cp-cardhead"><h2>Manage</h2></div>
+    <form method="post" class="cp-form cp-form--tight"><?= csrf_field() ?><input type="hidden" name="do" value="edit">
       <label>Name<input name="name" value="<?= h($inf['name']) ?>" required></label>
       <label>Email (login)<input type="email" name="email" value="<?= h($inf['email']) ?>" required></label>
       <label>Mobile<input name="phone" maxlength="10" value="<?= h($inf['phone']) ?>"></label>
       <label>Platform<input name="platform" value="<?= h($inf['platform']) ?>"></label>
       <label>Handle<input name="handle" value="<?= h($inf['handle']) ?>"></label>
       <label>Notes (internal)<input name="notes" value="<?= h($inf['notes']) ?>"></label>
-      <button class="ad-btn ad-btn--primary">Save details</button>
+      <button class="cp-btn cp-btn--primary">Save details</button>
     </form>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-      <form method="post" onsubmit="return confirm('Create a new password? The old one stops working.')"><?= csrf_field() ?><input type="hidden" name="do" value="reset_password"><button class="ad-btn ad-btn--small">Reset password</button></form>
-      <form method="post" onsubmit="return confirm('<?= $inf['active'] ? 'Pause this consultant? Their link will stop crediting new students.' : 'Activate this consultant again?' ?>')"><?= csrf_field() ?><input type="hidden" name="do" value="toggle"><button class="ad-btn ad-btn--small"><?= $inf['active'] ? 'Pause influencer' : 'Activate influencer' ?></button></form>
+      <form method="post" onsubmit="return confirm('Create a new password? The old one stops working.')"><?= csrf_field() ?><input type="hidden" name="do" value="reset_password"><button class="cp-btn cp-btn--small">Reset password</button></form>
+      <form method="post" onsubmit="return confirm('<?= $inf['active'] ? 'Pause this consultant? Their link will stop crediting new students.' : 'Activate this consultant again?' ?>')"><?= csrf_field() ?><input type="hidden" name="do" value="toggle"><button class="cp-btn cp-btn--small"><?= $inf['active'] ? 'Pause influencer' : 'Activate influencer' ?></button></form>
     </div>
   </div>
 </section>
 
-<section class="ad-row ad-row--2">
-  <div class="ad-card"><div class="ad-cardhead"><h2>Step-by-step funnel</h2></div><p class="ad-muted ad-cardsub">How many of <?= h($inf['name']) ?>'s students completed each step · click a row to see those students</p>
+<section class="cp-row cp-row--2">
+  <div class="cp-card"><div class="cp-cardhead"><h2>Step-by-step funnel</h2></div><p class="cp-muted cp-cardsub">How many of <?= h($inf['name']) ?>'s students completed each step · click a row to see those students</p>
     <?php
       $fun = [['Opened the link', $s['visitors'], '', null], ['Signed up', $s['signups'], $pct($s['signups'], $s['visitors']) . '% of visitors', "applicants.php?inf=$id"]];
       foreach (STEP_IDS as $i => $sid) $fun[] = [($i + 1) . '. ' . STEP_TITLES[$sid], $s['steps'][$i + 1], $pct($s['steps'][$i + 1], $s['signups']) . '% of sign-ups', 'applicants.php?inf=' . $id . '&min_steps=' . ($i + 1)];
@@ -176,7 +176,7 @@ page_start($inf['name'], $me);
       echo chart_bars($fun, max(1, $s['visitors'], $s['signups']));
     ?>
   </div>
-  <div class="ad-card"><div class="ad-cardhead"><h2>Where their students are now</h2></div><p class="ad-muted ad-cardsub">The step each student is currently on</p>
+  <div class="cp-card"><div class="cp-cardhead"><h2>Where their students are now</h2></div><p class="cp-muted cp-cardsub">The step each student is currently on</p>
     <?php
       $now = [];
       foreach (STEP_IDS as $i => $sid) $now[] = ['On step ' . ($i + 1) . ': ' . STEP_TITLES[$sid], $atStep[$sid], '', 'applicants.php?inf=' . $id . '&stage=' . $sid];
@@ -187,20 +187,20 @@ page_start($inf['name'], $me);
   </div>
 </section>
 
-<section class="ad-card ad-table-wrap">
-  <div class="ad-cardhead" style="padding:18px 20px 6px"><h2>Students referred by <?= h($inf['name']) ?> (<?= count($students) ?>)</h2><?php if ($students): ?><a href="?id=<?= $id ?>&amp;export=csv">Export CSV</a><?php endif; ?></div>
-  <table class="ad-table ad-table--list">
+<section class="cp-card cp-table-wrap">
+  <div class="cp-cardhead" style="padding:18px 20px 6px"><h2>Students referred by <?= h($inf['name']) ?> (<?= count($students) ?>)</h2><?php if ($students): ?><a href="?id=<?= $id ?>&amp;export=csv">Export CSV</a><?php endif; ?></div>
+  <table class="cp-table cp-table--list">
     <thead><tr><th>Student</th><th>Programme · city</th><th>7-step progress <small>(hover a dot for the date)</small></th><th>Fee</th><th>CBCAT</th><th>Interview · result</th><th>Signed up</th></tr></thead>
     <tbody>
-    <?php if (!$students): ?><tr><td colspan="7" class="ad-empty">No students have signed up through this link yet.</td></tr><?php endif; ?>
+    <?php if (!$students): ?><tr><td colspan="7" class="cp-empty">No students have signed up through this link yet.</td></tr><?php endif; ?>
     <?php foreach ($students as $r): $d = app_data($r); $c = $d['cbcat'] ?? []; $res = $d['result']['decision'] ?? ''; ?>
       <tr data-href="applicant.php?id=<?= (int) $r['id'] ?>">
-        <td><div class="ad-who"><span class="ad-avatar"><?= h(initials($r['name'])) ?></span><span><a href="applicant.php?id=<?= (int) $r['id'] ?>"><b><?= h($r['name']) ?></b></a><small><?= h($r['phone']) ?></small><small><?= h($r['email']) ?></small></span></div></td>
-        <td><b class="ad-prog"><?= h(program_short($r['program'])) ?></b><small><?= h($d['details']['city'] ?? '—') ?></small></td>
-        <td><span class="ad-stage ad-stage--<?= h($r['stage']) ?>"><?= h(stage_label($r['stage'])) ?></span><?= step_dots($r) ?><small class="ad-laststep"><?= (int) $r['steps_done'] ?>/7 · last step <?= h(ago(last_step_at($r))) ?></small></td>
-        <td><?= !empty($d['fee']['paid']) ? '<span class="ad-yes">✓ Paid</span>' : '<span class="ad-dash">—</span>' ?></td>
-        <td><?= match ($c['status'] ?? '') { 'completed' => '<b>' . (int) ($c['score'] ?? 0) . '</b>/' . (int) ($c['total'] ?? 100), 'exempt' => '<span class="ad-yes">Exempt</span>', 'disqualified' => '<span class="ad-no">Disqualified</span>', 'in_test' => '<span class="ad-pend">In progress</span>', default => '<span class="ad-dash">—</span>' } ?></td>
-        <td><?= match ($d['interview']['status'] ?? '') { 'completed' => '<span class="ad-yes">✓ Interviewed</span>', 'scheduled' => h(date('d M, g:i A', strtotime($d['interview']['slot']))), default => '' } ?><br><?= match ($res) { 'accepted' => '<span class="ad-yes">Accepted</span>', 'waitlist' => '<span class="ad-pend">Waitlist</span>', 'rejected' => '<span class="ad-no">Not selected</span>', default => ($d['interview'] ?? null) ? '' : '<span class="ad-dash">—</span>' } ?></td>
+        <td><div class="cp-who"><span class="cp-avatar"><?= h(initials($r['name'])) ?></span><span><a href="applicant.php?id=<?= (int) $r['id'] ?>"><b><?= h($r['name']) ?></b></a><small><?= h($r['phone']) ?></small><small><?= h($r['email']) ?></small></span></div></td>
+        <td><b class="cp-prog"><?= h(program_short($r['program'])) ?></b><small><?= h($d['details']['city'] ?? '—') ?></small></td>
+        <td><span class="cp-stage cp-stage--<?= h($r['stage']) ?>"><?= h(stage_label($r['stage'])) ?></span><?= step_dots($r) ?><small class="cp-laststep"><?= (int) $r['steps_done'] ?>/7 · last step <?= h(ago(last_step_at($r))) ?></small></td>
+        <td><?= !empty($d['fee']['paid']) ? '<span class="cp-yes">✓ Paid</span>' : '<span class="cp-dash">—</span>' ?></td>
+        <td><?= match ($c['status'] ?? '') { 'completed' => '<b>' . (int) ($c['score'] ?? 0) . '</b>/' . (int) ($c['total'] ?? 100), 'exempt' => '<span class="cp-yes">Exempt</span>', 'disqualified' => '<span class="cp-no">Disqualified</span>', 'in_test' => '<span class="cp-pend">In progress</span>', default => '<span class="cp-dash">—</span>' } ?></td>
+        <td><?= match ($d['interview']['status'] ?? '') { 'completed' => '<span class="cp-yes">✓ Interviewed</span>', 'scheduled' => h(date('d M, g:i A', strtotime($d['interview']['slot']))), default => '' } ?><br><?= match ($res) { 'accepted' => '<span class="cp-yes">Accepted</span>', 'waitlist' => '<span class="cp-pend">Waitlist</span>', 'rejected' => '<span class="cp-no">Not selected</span>', default => ($d['interview'] ?? null) ? '' : '<span class="cp-dash">—</span>' } ?></td>
         <td><span data-tip="<?= h(dt($r['created_at'])) ?>"><?= h(ago($r['created_at'])) ?></span></td>
       </tr>
     <?php endforeach; ?>

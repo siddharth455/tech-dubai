@@ -77,47 +77,47 @@ $admins = $manage ? db()->query('SELECT id, username, name, role, created_at, la
 page_start($manage ? 'Admins' : 'My account', $me);
 ?>
 <h1><?= $manage ? 'Admins &amp; sub users' : 'My account' ?></h1>
-<div class="ad-grid">
+<div class="cp-grid">
   <?php if ($manage): ?>
-  <div class="ad-col">
-    <section class="ad-card"><h2>Accounts</h2>
-      <table class="ad-table"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Last login</th><th></th></tr></thead><tbody>
+  <div class="cp-col">
+    <section class="cp-card"><h2>Accounts</h2>
+      <table class="cp-table"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Last login</th><th></th></tr></thead><tbody>
       <?php foreach ($admins as $a): $self = (int) $a['id'] === (int) $me['id']; ?>
         <tr><td><?= h($a['name']) ?></td><td><?= h($a['username']) ?></td>
-          <td><?php if ($self): ?><span class="ad-pill <?= $a['role'] === 'admin' ? 'ad-pill--ok' : '' ?>"><?= h(role_label($a['role'])) ?></span><?php else: ?>
-            <form method="post" class="ad-inline" style="margin:0"><?= csrf_field() ?><input type="hidden" name="do" value="role"><input type="hidden" name="admin" value="<?= (int) $a['id'] ?>">
+          <td><?php if ($self): ?><span class="cp-pill <?= $a['role'] === 'admin' ? 'cp-pill--ok' : '' ?>"><?= h(role_label($a['role'])) ?></span><?php else: ?>
+            <form method="post" class="cp-inline" style="margin:0"><?= csrf_field() ?><input type="hidden" name="do" value="role"><input type="hidden" name="admin" value="<?= (int) $a['id'] ?>">
               <select name="role" aria-label="Role for <?= h($a['username']) ?>" onchange="this.form.submit()">
                 <?php foreach (ADMIN_ROLES as $k => $r): ?><option value="<?= h($k) ?>" <?= $a['role'] === $k ? 'selected' : '' ?>><?= h($r['label']) ?></option><?php endforeach; ?>
               </select></form><?php endif; ?></td>
           <td><?= h(dt($a['last_login_at'])) ?></td>
-          <td><?php if (!$self): ?><form method="post" onsubmit="return confirm('Remove this account?')"><?= csrf_field() ?><input type="hidden" name="do" value="remove"><input type="hidden" name="admin" value="<?= (int) $a['id'] ?>"><button class="ad-btn ad-btn--small">Remove</button></form><?php else: ?><small>You</small><?php endif; ?></td></tr>
+          <td><?php if (!$self): ?><form method="post" onsubmit="return confirm('Remove this account?')"><?= csrf_field() ?><input type="hidden" name="do" value="remove"><input type="hidden" name="admin" value="<?= (int) $a['id'] ?>"><button class="cp-btn cp-btn--small">Remove</button></form><?php else: ?><small>You</small><?php endif; ?></td></tr>
       <?php endforeach; ?>
       </tbody></table>
     </section>
-    <section class="ad-card"><h2>Add an account</h2>
-      <form method="post" class="ad-form"><?= csrf_field() ?><input type="hidden" name="do" value="add">
+    <section class="cp-card"><h2>Add an account</h2>
+      <form method="post" class="cp-form"><?= csrf_field() ?><input type="hidden" name="do" value="add">
         <label>Name<input name="name" required></label>
         <label>Username<input name="username" required autocomplete="off"></label>
         <label>Role<select name="role" required>
           <?php foreach (ADMIN_ROLES as $k => $r): ?><option value="<?= h($k) ?>" <?= $k === 'sub' ? 'selected' : '' ?>><?= h($r['label']) ?> — <?= h($r['desc']) ?></option><?php endforeach; ?>
         </select></label>
         <label>Password <small>(at least 10 characters — share it with them privately)</small><input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
-        <button class="ad-btn ad-btn--primary">Add account</button></form>
+        <button class="cp-btn cp-btn--primary">Add account</button></form>
     </section>
   </div>
   <?php endif; ?>
-  <aside class="ad-col ad-col--side">
-    <section class="ad-card"><h2>Change your password</h2>
-      <p class="ad-muted">Signed in as <b><?= h($me['username']) ?></b> · <?= h(role_label($me['role'] ?? 'admin')) ?></p>
-      <form method="post" class="ad-form"><?= csrf_field() ?><input type="hidden" name="do" value="password">
+  <aside class="cp-col cp-col--side">
+    <section class="cp-card"><h2>Change your password</h2>
+      <p class="cp-muted">Signed in as <b><?= h($me['username']) ?></b> · <?= h(role_label($me['role'] ?? 'admin')) ?></p>
+      <form method="post" class="cp-form"><?= csrf_field() ?><input type="hidden" name="do" value="password">
         <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
         <label>New password<input type="password" name="new" required minlength="10" autocomplete="new-password"></label>
         <label>Repeat new password<input type="password" name="new2" required minlength="10" autocomplete="new-password"></label>
-        <button class="ad-btn ad-btn--primary">Change password</button></form>
+        <button class="cp-btn cp-btn--primary">Change password</button></form>
     </section>
     <?php if ($manage): ?>
-    <section class="ad-card"><h2>Roles</h2>
-      <ul class="ad-list">
+    <section class="cp-card"><h2>Roles</h2>
+      <ul class="cp-list">
         <?php foreach (ADMIN_ROLES as $r): ?><li><b><?= h($r['label']) ?></b> — <?= h($r['desc']) ?></li><?php endforeach; ?>
       </ul>
     </section>

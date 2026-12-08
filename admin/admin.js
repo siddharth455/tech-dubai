@@ -1,7 +1,7 @@
 /* Admin panel: hover/focus tooltips for chart marks, clickable table rows. */
 (() => {
   'use strict';
-  const tip = document.getElementById('adTip');
+  const tip = document.getElementById('cpTip');
 
   const show = (el) => {
     const text = el.getAttribute('data-tip');

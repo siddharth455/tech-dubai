@@ -339,12 +339,12 @@ try {
                 app_log('pay_atom failed', ['applicant' => $row['id'], 'error' => $e->getMessage()]);
                 fail('We could not start the payment. Please try again in a minute.', 502);
             }
-            $de = $d['details'] ?? [];
             out(['ok' => true, 'atom' => [
                 'script' => atom_checkout_js(), 'env' => atom_is_uat() ? 'uat' : 'prod',
                 'options' => [
                     'atomTokenId' => (string) $t['token'], 'merchId' => atom_cfg('merch_id'),
-                    'custEmail' => (string) (($de['email'] ?? '') ?: $row['email']), 'custMobile' => substr((string) $row['phone'], -10),
+                    // exactly the email / mobile sent in the AUTH request, so NTT sees the same customer in both
+                    'custEmail' => (string) $t['email'], 'custMobile' => (string) $t['mobile'],
                     'returnUrl' => cfg('base_url') . '/api/atom-return.php',
                 ],
             ]]);
