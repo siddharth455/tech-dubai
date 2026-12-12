@@ -4,6 +4,22 @@ declare(strict_types=1);
 require __DIR__ . '/_inc.php';
 $me = require_partner();
 
+// the discount the consultant's referral code gives on the application fee (one option at a time, or none)
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'discount') {
+    csrf_check();
+    $disc = (int) ($_POST['discount'] ?? 0);
+    if ($disc !== 0 && !in_array($disc, REFERRAL_DISCOUNTS, true)) {
+        flash('Please choose one of the discount options.', 'err');
+    } else {
+        db()->prepare('UPDATE influencers SET discount = ? WHERE id = ?')->execute([$disc, $me['id']]);
+        log_activity(null, 'influencer_discount', $me['code'] . ' → ' . ($disc ? '₹' . $disc . ' off' : 'no discount'));
+        flash($disc ? 'Saved — students using your code ' . $me['code'] . ' now get ' . inr($disc) . ' off the application fee.' : 'Saved — your code no longer gives a discount.');
+    }
+    redirect('index.php#discount');
+}
+$myDisc = in_array((int) $me['discount'], REFERRAL_DISCOUNTS, true) ? (int) $me['discount'] : 0;
+$appFee = fee_amount('fee');
+
 $links = referral_links($me['code']);
 $s = influencer_stats((int) $me['id']);
 $pct = fn($a, $b) => $b ? round($a / $b * 100) : 0;
@@ -20,6 +36,8 @@ $curPair = $curRound % 2 ? $curRound : $curRound - 1; // 1, 3 or 5
 
 $today = date('Y-m-d');
 $released = $e['total'] - $e['upcoming']; // release date has passed
+$payments = consultant_payments((int) $me['id']); // money Career Buddy has actually sent to their bank (recorded by an admin)
+$received = array_sum(array_map(fn($p) => (int) $p['amount'], $payments));
 $maxAdm = max(array_map(fn($r) => max($r), $cc['admission'])); // best admission payout (Rounds 1 & 2)
 $nextAdm = null; // the soonest admission payout still to come
 foreach ($e['lines'] as $l) if ($l['type'] === 'admission' && $l['release'] >= $today && (!$nextAdm || $l['release'] < $nextAdm['release'])) $nextAdm = $l;
@@ -36,7 +54,9 @@ $studentStatus = function (array $r) use ($cc, $inr): array {
     return ['wait', 'Signed up', 'Waiting for them to pay the application fee — then you earn ' . $inr($cc['per_application'])];
 };
 
-$caption = "Want a global career in healthcare? Career Buddy College+ is now accepting applications for the 2027 cohort — B.Sc Nursing, GNM and Physiotherapy with international tracks. Apply here: " . $links['apply'];
+$caption = "Want a global career in healthcare? Career Buddy College+ is now accepting applications for the 2027 cohort — B.Sc Nursing, GNM and Physiotherapy with international tracks."
+    . ($myDisc ? " Use my referral code {$me['code']} to get " . inr($myDisc) . " off the application fee." : '')
+    . " Apply here: " . $links['apply'];
 
 partner_page_start('My dashboard', $me);
 ?>
@@ -45,7 +65,7 @@ partner_page_start('My dashboard', $me);
 </div>
 
 <nav class="pt-jump" aria-label="On this page">
-  <a href="#earnings">💰 My earnings</a><a href="#how">💡 How I earn</a><a href="#trip">✈️ Thailand trip</a><a href="#link">🔗 My link</a><a href="#students">🎓 My students</a><a href="#history">🧾 Payment history</a><a href="#rates">📋 Rates &amp; rules</a>
+  <a href="#earnings">💰 My earnings</a><a href="#received">🏦 Money received</a><a href="#how">💡 How I earn</a><a href="#trip">✈️ Thailand trip</a><a href="#link">🔗 My link</a><a href="#discount">🏷️ Student discount</a><a href="#students">🎓 My students</a><a href="#history">🧾 Payment history</a><a href="#rates">📋 Rates &amp; rules</a>
 </nav>
 
 <!-- 1. EARNINGS -->
@@ -78,13 +98,42 @@ partner_page_start('My dashboard', $me);
       <span>if your students with an offer confirm admission</span>
     </div>
   </div>
+  <div class="pt-received">
+    <div class="pt-received-main"><small>🏦 Received in your bank account</small><b><?= $inr($received) ?></b>
+      <span><?= $payments ? count($payments) . ' payment' . (count($payments) === 1 ? '' : 's') . ' · last on ' . h(dt($payments[0]['paid_on'], 'd M Y')) : 'No payments sent yet' ?></span></div>
+    <div><small>Due to you, not yet received</small><b><?= $inr(max(0, $released - $received)) ?></b><span>released amounts still to be transferred</span></div>
+    <a href="#received">See all payments →</a>
+  </div>
+</section>
+
+<!-- 1b. MONEY RECEIVED -->
+<section class="cp-card" id="received">
+  <div class="cp-cardhead"><h2>🏦 Money received</h2><span class="cp-pill cp-pill--ok">Total <?= $inr($received) ?></span></div>
+  <p class="cp-muted cp-cardsub">Every payment Career Buddy has sent to the bank account you gave us. If something here doesn't match your bank statement, please contact the admissions team.</p>
+  <div class="cp-table-wrap">
+  <table class="cp-table">
+    <thead><tr><th>Date</th><th class="cp-num">Amount</th><th>Paid by</th><th>Reference / UTR</th><th>Note</th></tr></thead>
+    <tbody>
+    <?php if (!$payments): ?><tr><td colspan="5" class="cp-empty">No payments yet — they appear here as soon as we transfer money to you.</td></tr><?php endif; ?>
+    <?php foreach ($payments as $p): ?>
+      <tr>
+        <td><?= h(dt($p['paid_on'], 'd M Y')) ?></td>
+        <td class="cp-num"><b><?= $inr((int) $p['amount']) ?></b></td>
+        <td><?= h($p['method'] ?: '—') ?></td>
+        <td><?= h($p['reference'] ?: '—') ?></td>
+        <td><small><?= h($p['note']) ?></small></td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table>
+  </div>
 </section>
 
 <!-- 2. HOW YOU EARN -->
 <section class="cp-card" id="how">
   <div class="cp-cardhead"><h2>How you earn — in 3 simple steps</h2></div>
   <ol class="pt-steps">
-    <li><span class="pt-step-n">1</span><div><b>Share your link</b><p>Send your link to students. Anyone who signs up through it is counted as yours automatically — they never need to type a code.</p></div></li>
+    <li><span class="pt-step-n">1</span><div><b>Share your link or code</b><p>Send your link to students — anyone who signs up through it is counted as yours automatically. Students can also type your code <b><?= h($me['code']) ?></b> on the payment page<?= $myDisc ? ' to get <b>' . $inr($myDisc) . ' off</b> the application fee' : '' ?>.</p></div></li>
     <li><span class="pt-step-n">2</span><div><b>Student pays the application fee</b><p>You earn <b class="pt-money"><?= $inr($cc['per_application']) ?></b> per student. Paid on the <b><?= (int) $cc['application_payday'] ?>th of the next month</b>.</p></div></li>
     <li><span class="pt-step-n">3</span><div><b>Student confirms admission</b><p>You earn up to <b class="pt-money"><?= $inr($maxAdm) ?></b> per student (depends on course &amp; round — <a href="#rates">see rates</a>). Paid <b>within <?= (int) $cc['admission_days'] ?> days</b> of the student's full payment.</p></div></li>
   </ol>
@@ -131,6 +180,24 @@ partner_page_start('My dashboard', $me);
       <button type="button" class="cp-btn" data-copytext="<?= h($caption) ?>">Copy caption with link</button>
     </div>
   </div>
+</section>
+
+<!-- 4b. DISCOUNT -->
+<section class="cp-card" id="discount">
+  <div class="cp-cardhead"><h2>🏷️ Discount for your students</h2>
+    <span class="cp-pill<?= $myDisc ? ' cp-pill--ok' : '' ?>"><?= $myDisc ? 'Now: ' . $inr($myDisc) . ' off' : 'No discount' ?></span></div>
+  <p class="cp-muted cp-cardsub">Choose how much your referral code <b><?= h($me['code']) ?></b> takes off the <b><?= $inr($appFee) ?> application fee</b>. You can pick one option at a time and change it whenever you like — it applies to every student linked to you who has not paid yet. The discount is only for the application fee.</p>
+  <form method="post" class="pt-disc"><?= csrf_field() ?><input type="hidden" name="do" value="discount">
+    <div class="pt-disc-opts" role="radiogroup" aria-label="Discount">
+      <?php foreach (array_merge(REFERRAL_DISCOUNTS, [0]) as $opt): ?>
+        <label class="pt-disc-opt">
+          <input type="radio" name="discount" value="<?= $opt ?>"<?= $opt === $myDisc ? ' checked' : '' ?>>
+          <span><b><?= $opt ? $inr($opt) . ' off' : 'No discount' ?></b><small><?= $opt ? 'Student pays ' . $inr(max(1, $appFee - $opt)) : 'Student pays ' . $inr($appFee) ?></small></span>
+        </label>
+      <?php endforeach; ?>
+    </div>
+    <button class="cp-btn cp-btn--primary">Save discount</button>
+  </form>
 </section>
 
 <!-- 5. STUDENTS -->

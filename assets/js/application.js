@@ -600,6 +600,8 @@
         <div class="ap-card">
           <span class="ap-status ap-status--done">${ICON.check.replace('<svg', '<svg width="14" height="14"')} Payment successful</span>
           <div style="margin-top:18px">
+            ${fee.discount ? `<div class="ap-row"><span>Application fee</span><b>${rupee(fee.list)}</b></div>
+            <div class="ap-row ap-row--disc"><span>Referral discount${fee.coupon ? ` (${esc(fee.coupon)})` : ''}</span><b>− ${rupee(fee.discount)}</b></div>` : ''}
             <div class="ap-row"><span>Amount paid</span><b>${rupee(fee.amount)}</b></div>
             <div class="ap-row"><span>Transaction ID</span><b>${esc(fee.txn)}</b></div>
             <div class="ap-row"><span>Date</span><b>${fmtDate(fee.at)}</b></div>
@@ -610,6 +612,34 @@
             <div class="ap-actions-right"><button type="button" class="ap-btn ap-btn--primary" data-next>Continue to profiling →</button></div></div>
         </div>${demoBar()}`;
     }
+    const q = user.feeQuote || { list: APP_FEE, discount: 0, due: APP_FEE, code: null, linked: false };
+    const due = q.due;
+    const hasCode = !!(q.code || q.linked);
+    const codeStatus = q.discount
+      ? `<div class="ap-code ap-code--ok" data-codebox>
+          <div class="ap-code-msg">${ICON.check.replace('<svg', '<svg width="16" height="16"')}<span>Referral code <b>${esc(q.code)}</b> applied — you save <b>${rupee(q.discount)}</b></span></div>
+          <div class="ap-code-acts">
+            <button type="button" class="ap-link-btn" data-changecode>Use another</button>
+            <button type="button" class="ap-link-btn ap-link-btn--danger" data-removecode>Remove</button>
+          </div>
+        </div>`
+      : hasCode
+      ? `<div class="ap-code ap-code--muted" data-codebox>
+          <div class="ap-code-msg">${ICON.info.replace('<svg', '<svg width="16" height="16"')}<span>${q.code ? `Referral code <b>${esc(q.code)}</b> added — no discount included` : 'A referral code is linked — no discount included'}</span></div>
+          <div class="ap-code-acts">
+            <button type="button" class="ap-link-btn" data-changecode>Use another</button>
+            <button type="button" class="ap-link-btn ap-link-btn--danger" data-removecode>Remove</button>
+          </div>
+        </div>`
+      : '';
+    const codeBox = `${codeStatus}<form class="ap-code" data-codeform${hasCode ? ' hidden' : ''} novalidate>
+          <label class="ap-field" style="flex:1 1 200px"><span>${hasCode ? 'Enter another referral code' : 'Have a referral code?'}</span>
+            <input name="code" maxlength="20" autocomplete="off" placeholder="e.g. PRIYA27" style="text-transform:uppercase" /></label>
+          <div class="ap-code-btns">
+            <button type="submit" class="ap-btn ap-btn--ghost">Apply</button>
+            ${hasCode ? '<button type="button" class="ap-btn ap-btn--ghost" data-cancelcode>Cancel</button>' : ''}
+          </div>
+        </form>`;
     return `${head('fee', 'A one-time, non-refundable fee to process your application. It covers your CBCAT test, video essay review and personal interview.')}
       <div class="ap-fee">
         <div class="ap-card">
@@ -621,17 +651,19 @@
             <li>Scholarship consideration based on merit and need</li>
           </ul>
           <div style="margin-top:22px">
-            <div class="ap-row"><span>Application fee</span><span>${rupee(APP_FEE)}</span></div>
+            <div class="ap-row"><span>Application fee</span><span>${rupee(q.list)}</span></div>
+            ${q.discount ? `<div class="ap-row ap-row--disc"><span>Referral discount (${esc(q.code)})</span><span>− ${rupee(q.discount)}</span></div>` : ''}
             <div class="ap-row"><span>Taxes</span><span>Included</span></div>
-            <div class="ap-row"><b>Total payable</b><b>${rupee(APP_FEE)}</b></div>
+            <div class="ap-row"><b>Total payable</b><b>${rupee(due)}</b></div>
           </div>
+          ${codeBox}
         </div>
         <div class="ap-card ap-fee-total">
           <p class="ap-muted">Amount to pay</p>
-          <p class="ap-amount">${rupee(APP_FEE)}</p>
+          <p class="ap-amount">${q.discount ? `<s class="ap-amount-was">${rupee(q.list)}</s> ` : ''}${rupee(due)}</p>
           ${PAYMENT_MODE === 'demo' || PAYMENT_MODE === 'razorpay' || PAYMENT_MODE === 'atom' ? `
           <p class="ap-muted">UPI, cards, net banking and wallets accepted. Secure payment${PAYMENT_MODE === 'razorpay' ? ' by Razorpay' : PAYMENT_MODE === 'atom' ? ' by NTT Data Payment Services' : ''}.</p>
-          <button type="button" class="ap-btn ap-btn--accent ap-btn--block" data-pay>Pay ${rupee(APP_FEE)}</button>
+          <button type="button" class="ap-btn ap-btn--accent ap-btn--block" data-pay>Pay ${rupee(due)}</button>
           <p class="ap-muted" style="font-size:.8rem">By paying you agree that the application fee is non-refundable.</p>` : `
           <p class="ap-muted">Our admissions team will share the payment details with you on WhatsApp / phone. Once your payment is confirmed, this step unlocks automatically.</p>
           <a class="ap-btn ap-btn--accent ap-btn--block" href="tel:+917456000100">Call admissions: +91 74560 00100</a>
@@ -671,9 +703,10 @@
     });
   };
 
-  // NTT Data (Atom) checkout script, loaded only when the student presses Pay
+  // NTT Data (Atom) checkout script: reuse preloaded window.AtomPaynetz or inject once dynamically
   let atomScript = null;
   const loadAtom = (src) => {
+    if (window.AtomPaynetz) return Promise.resolve(window.AtomPaynetz);
     atomScript = atomScript || new Promise((res, rej) => {
       const s = document.createElement('script');
       s.src = src;
@@ -684,125 +717,149 @@
     return atomScript;
   };
 
-  /** open NTT Data's payment popup. After paying, NTT Data sends the student to api/atom-return.php,
-   *  which records the payment and brings them back here with ?payment=success|failed|pending */
   /**
-   * NTT Data's checkout normally runs inside a hidden iframe on our page. Inside an iframe the gateway is a
-   * third-party site (browsers block its cookies) and payment modes such as Bharat QR fail ("Transaction Failed").
-   * So, like NTT's other merchant sites, we show a "Processing.." box and open the checkout in its OWN window:
-   * atomcheckout.js posts its form to the window named "atom_insta_pay" and skips its iframe when an element
-   * with id "atom_jiffy_pay" already exists.
+   * Open NTT Data's native checkout overlay (#atom_jiffy_pay iframe inside atomcheckout.js).
+   * atomcheckout.js (04.8.26+) communicates with checkout-frame.jsp via window.parent.postMessage
+   * ('cancelTransaction', 'sessionTimeout', 'hide', and { action: 'submitForm', merchId, encData }),
+   * which requires the Atom-managed iframe on this page rather than a detached window.open popup.
    */
-  const atomWindowModal = (AtomPaynetz, atom) => new Promise((resolve) => {
-    document.getElementById('cbcAtomModal')?.remove();
-    const m = document.createElement('div');
-    m.id = 'cbcAtomModal';
-    m.innerHTML = `
-      <style>
-        #cbcAtomModal{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-family:Roboto,Arial,sans-serif}
-        #cbcAtomModal .box{background:#fff;color:#222;width:min(320px,92vw);border-radius:6px;padding:22px 18px 16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-        #cbcAtomModal .spin{width:46px;height:46px;margin:0 auto 10px;border:5px solid #e3e3e3;border-top-color:#555;border-radius:50%;animation:cbcspin 1s linear infinite}
-        @keyframes cbcspin{to{transform:rotate(360deg)}}
-        #cbcAtomModal h3{margin:0 0 8px;font-size:1.5rem;color:#111}
-        #cbcAtomModal .p1{color:#1a73c9;font-size:.85rem;margin:0 0 6px}
-        #cbcAtomModal .p2{color:#d10000;font-weight:700;font-size:.85rem;margin:0 0 14px}
-        #cbcAtomModal .ntt{display:block;margin:0 auto 18px;padding:12px 22px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);line-height:1.1}
-        #cbcAtomModal .ntt b{display:block;font:700 1.7rem/1 Arial,sans-serif;color:#4a6fb3;letter-spacing:1px}
-        #cbcAtomModal .ntt span{display:block;font-size:.95rem;color:#4a6fb3;margin-top:4px}
-        #cbcAtomModal .ntt:hover{box-shadow:0 2px 12px rgba(0,0,0,.3)}
-        #cbcAtomModal .cancel{width:150px;padding:6px;border:1px solid #888;background:#eee;border-radius:3px;cursor:pointer}
-      </style>
-      <div class="box" role="dialog" aria-modal="true" aria-label="NTT Data payment">
-        <div class="spin"></div>
-        <h3>Processing..</h3>
-        <p class="p1">Please do not press back button or hit refresh button.</p>
-        <p class="p2" data-msg>Click on Payment Option to proceed further for making payment</p>
-        <button type="button" class="ntt" data-open title="Pay with NTT Data"><b>NTT DATA</b><span>Payment Services</span></button>
-        <button type="button" class="cancel" data-cancel>Cancel</button>
-      </div>`;
-    document.body.appendChild(m);
+  const openAtomCheckout = (AtomPaynetz, atom) => new Promise((resolve) => {
+    document.querySelectorAll('#atom_jiffy_pay, #iFrameAtomLoader, iframe[name="atom_insta_pay"]').forEach((el) => el.remove());
+    const prevErr = document.getElementById('aipayErrorModal');
+    if (prevErr) prevErr.style.display = 'none';
 
-    let win = null, timer = null, done = false;
-    const cleanup = () => {
-      if (done) return; done = true;
-      clearInterval(timer);
-      m.remove();
+    let settled = false, errWatch = null;
+    const cleanupDom = () => {
       document.getElementById('iFrameAtomLoader')?.remove();
+      document.getElementById('atom_jiffy_pay')?.remove();
     };
-    const finish = (v) => { cleanup(); resolve(v); };
-    window.addEventListener('beforeunload', () => { done = true; clearInterval(timer); }, { once: true });
+    const finish = (val, keepErrorModal = false) => {
+      if (settled) return;
+      settled = true;
+      clearInterval(errWatch);
+      window.removeEventListener('message', onMsg);
+      if (!keepErrorModal) cleanupDom();
+      else {
+        document.getElementById('iFrameAtomLoader')?.remove();
+        document.getElementById('atom_jiffy_pay')?.remove();
+      }
+      resolve(val);
+    };
 
-    $('[data-cancel]', m).addEventListener('click', () => {
-      try { win && !win.closed && win.close(); } catch (e) { /* ignore */ }
-      finish('cancelled');
-    });
-    $('[data-open]', m).addEventListener('click', () => {
-      // must be opened right here, in the click, or the browser blocks the window
-      win = window.open('', 'atom_insta_pay', 'width=1000,height=720,left=80,top=40,scrollbars=yes,resizable=yes');
-      if (!win) { $('[data-msg]', m).textContent = 'Your browser blocked the payment window. Please allow pop-ups for this site and click again.'; return; }
-      try { win.document.title = 'NTT Data Payment'; win.document.body.innerHTML = '<p style="font-family:Arial;text-align:center;margin-top:80px">Opening NTT Data payment page…</p>'; } catch (e) { /* ignore */ }
-      // placeholder so atomcheckout.js does not build its iframe; the form then targets our window
-      document.querySelectorAll('#atom_jiffy_pay, iframe[name="atom_insta_pay"]').forEach((el) => el.remove());
-      const ph = document.createElement('div');
-      ph.id = 'atom_jiffy_pay';
-      ph.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-      document.body.appendChild(ph);
-      $('[data-open]', m).disabled = true;
-      $('[data-msg]', m).textContent = 'Complete the payment in the NTT Data window. This page updates by itself when you are done.';
-      new AtomPaynetz(atom.options, atom.env);
-      timer = setInterval(() => {
-        const err = document.getElementById('aipayErrorModal');
-        if (err && err.style.display === 'flex') { try { win.close(); } catch (e) { /* ignore */ } finish('error'); return; }
-        if (win.closed) finish('closed');
-      }, 800);
-    });
+    const onMsg = (e) => {
+      if (e.data === 'cancelTransaction' || e.data === 'sessionTimeout' || e.data === 'badRequest') {
+        toast(e.data === 'sessionTimeout' ? 'The payment session timed out. Please try again.'
+          : e.data === 'badRequest' ? 'Could not open payment session. Please try again.'
+          : 'Payment cancelled. You can try again any time.');
+        finish(false);
+        return;
+      }
+      if (e.data && typeof e.data === 'object' && e.data.action === 'submitForm') {
+        // atomcheckout.js submits #resform to api/atom-return.php; keep button busy until navigation
+        finish(null, true);
+        return;
+      }
+      if (e.origin === location.origin && e.data && e.data.type === 'cbc-atom-return' && typeof e.data.url === 'string') {
+        const u = new URL(e.data.url, location.href);
+        if (u.origin === location.origin) location.href = u.href;
+      }
+    };
+    window.addEventListener('message', onMsg);
+
+    try {
+      new AtomPaynetz(atom.options);
+    } catch (e) {
+      finish(false);
+      toast(e?.message || 'Could not start the payment window. Please try again.');
+      return;
+    }
+
+    // Watch for Atom's mConfig / validation error modal (#aipayErrorModal) so the Pay button re-enables cleanly
+    let sawFrame = false;
+    errWatch = setInterval(() => {
+      const err = document.getElementById('aipayErrorModal');
+      if (err && err.style.display && err.style.display !== 'none') {
+        finish(false, true);
+        return;
+      }
+      const frame = document.getElementById('atom_jiffy_pay');
+      if (frame) sawFrame = true;
+      else if (sawFrame && !document.getElementById('iFrameAtomLoader')) finish('closed');
+    }, 500);
   });
 
   const payWithAtom = async (purpose = 'fee') => {
     const j = await call('pay_atom', purpose === 'registration' ? { for: 'registration' } : {});
     if (j.user) { user = j.user; return true; } // already paid
     const AtomPaynetz = await loadAtom(j.atom.script);
-    // the popup closes on cancel: give the button back so the student can try again
-    const onMsg = (e) => {
-      if (e.data === 'cancelTransaction' || e.data === 'sessionTimeout') {
-        window.removeEventListener('message', onMsg);
-        toast(e.data === 'sessionTimeout' ? 'The payment session timed out. Please try again.' : 'Payment cancelled. You can try again any time.');
-        renderApp();
-      }
-      // NTT Data's separate payment window (Bharat QR etc.) finished on api/atom-return.php and tells this tab where to go
-      if (e.origin === location.origin && e.data && e.data.type === 'cbc-atom-return' && typeof e.data.url === 'string') {
-        window.removeEventListener('message', onMsg);
-        const u = new URL(e.data.url, location.href);
-        if (u.origin === location.origin) location.href = u.href;
-      }
-    };
-    window.addEventListener('message', onMsg);
-    const r = await atomWindowModal(AtomPaynetz, j.atom);
-    window.removeEventListener('message', onMsg);
-    if (r === 'cancelled' || r === 'closed') {
-      // the window may have closed because the payment finished: re-check before saying anything
+    const r = await openAtomCheckout(AtomPaynetz, j.atom);
+    if (r === 'closed') {
       try { const s = await call('me'); if (s.user) user = s.user; } catch (e) { /* ignore */ }
       const paid = purpose === 'registration' ? user?.data?.registration?.paid : user?.data?.fee?.paid;
       if (paid) return true;
-      toast(r === 'cancelled' ? 'Payment cancelled. You can try again any time.' : 'The payment window was closed. If you completed the payment, it will show here in a moment.');
     }
-    return false; // NTT's own error box is showing for 'error'
+    return r === null ? null : false;
   };
 
   BIND.fee = (p) => {
     $('[data-next]', p)?.addEventListener('click', goNext);
     const btn = $('[data-pay]', p);
+    const payLabel = btn?.textContent || '';
+    // referral code: the server checks it, links the consultant and returns the new price
+    const codeBox = $('[data-codebox]', p);
+    const codeForm = $('[data-codeform]', p);
+    const cancelBtn = $('[data-cancelcode]', p);
+    const showCodeBox = () => {
+      if (codeForm) codeForm.hidden = true;
+      if (codeBox) codeBox.hidden = false;
+    };
+    $('[data-changecode]', p)?.addEventListener('click', () => {
+      if (codeBox) codeBox.hidden = true;
+      if (codeForm) {
+        codeForm.hidden = false;
+        codeForm.elements.code.value = '';
+        codeForm.elements.code.focus();
+      }
+    });
+    cancelBtn?.addEventListener('click', showCodeBox);
+    $('[data-removecode]', p)?.addEventListener('click', async (e) => {
+      const rmBtn = e.currentTarget;
+      const chgBtn = $('[data-changecode]', p);
+      rmBtn.disabled = true;
+      if (chgBtn) chgBtn.disabled = true;
+      const j = await act('remove_code', {});
+      if (j) { toast(j.message || 'Referral code removed.'); renderApp(); }
+      else { rmBtn.disabled = false; if (chgBtn) chgBtn.disabled = false; }
+    });
+    codeForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = codeForm.elements.code;
+      const code = input.value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{3,20}$/.test(code)) { toast('Please enter a valid referral code.'); input.focus(); return; }
+      if (user.feeQuote?.code && code === user.feeQuote.code) {
+        toast(`Referral code ${code} is already applied.`);
+        showCodeBox();
+        return;
+      }
+      const sub = $('button[type="submit"]', codeForm);
+      sub.disabled = true;
+      if (cancelBtn) cancelBtn.disabled = true;
+      const j = await act('apply_code', { code });
+      sub.disabled = false;
+      if (cancelBtn) cancelBtn.disabled = false;
+      if (j) { toast(j.message || 'Referral code applied.'); renderApp(); }
+    });
     btn?.addEventListener('click', async () => {
       btn.disabled = true;
       btn.textContent = PAYMENT_MODE === 'razorpay' || PAYMENT_MODE === 'atom' ? 'Opening secure payment…' : 'Processing payment…';
       let ok;
       if (PAYMENT_MODE === 'atom') {
         try { ok = await payWithAtom(); } catch (e) { toast(e.message); ok = false; }
-        if (ok === null) { setTimeout(() => { btn.disabled = false; btn.textContent = `Pay ${rupee(APP_FEE)}`; }, 15000); return; }
+        if (ok === null) { setTimeout(() => { btn.disabled = false; btn.textContent = payLabel; }, 15000); return; }
       } else if (PAYMENT_MODE === 'razorpay') {
         try { ok = await payWithRazorpay(); } catch (e) { toast(e.message); ok = false; }
       } else ok = await act('pay', {}, 'Payment successful');
-      if (!ok) { btn.disabled = false; btn.textContent = `Pay ${rupee(APP_FEE)}`; return; }
+      if (!ok) { btn.disabled = false; btn.textContent = payLabel; return; }
       renderApp();
     });
     $('[data-refresh]', p)?.addEventListener('click', async () => {

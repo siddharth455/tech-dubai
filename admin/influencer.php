@@ -37,6 +37,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         db()->prepare('UPDATE influencers SET password_hash = ? WHERE id = ?')->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
         log_activity(null, 'influencer_password_reset', $inf['code'], (int) $me['id']);
         $_SESSION['inf_new_password'] = [$id, $password];
+    } elseif ($do === 'pay_add' || $do === 'pay_edit') {
+        [$f, $err] = consultant_payment_input($_POST);
+        $pid = (int) ($_POST['pay_id'] ?? 0);
+        if ($err) {
+            flash($err, 'err');
+        } elseif ($do === 'pay_add') {
+            db()->prepare('INSERT INTO consultant_payments (influencer_id, amount, paid_on, method, reference, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$id, $f['amount'], $f['paid_on'], $f['method'], $f['reference'], $f['note'], (int) $me['id']]);
+            log_activity(null, 'consultant_paid', $inf['code'] . ': ' . inr($f['amount']) . ' paid on ' . $f['paid_on'], (int) $me['id']);
+            flash('Recorded ' . inr($f['amount']) . ' paid to ' . $inf['name'] . '. They can see it in their partner panel.');
+        } else {
+            $st = db()->prepare('UPDATE consultant_payments SET amount = ?, paid_on = ?, method = ?, reference = ?, note = ?, updated_at = NOW() WHERE id = ? AND influencer_id = ?');
+            $st->execute([$f['amount'], $f['paid_on'], $f['method'], $f['reference'], $f['note'], $pid, $id]);
+            log_activity(null, 'consultant_payment_edited', $inf['code'] . ': payment #' . $pid . ' → ' . inr($f['amount']) . ' on ' . $f['paid_on'], (int) $me['id']);
+            flash('Payment updated.');
+        }
+        redirect('influencer.php?id=' . $id . '#payments');
+    } elseif ($do === 'pay_delete') {
+        $pid = (int) ($_POST['pay_id'] ?? 0);
+        $st = db()->prepare('SELECT amount, paid_on FROM consultant_payments WHERE id = ? AND influencer_id = ?');
+        $st->execute([$pid, $id]);
+        if ($p = $st->fetch()) {
+            db()->prepare('DELETE FROM consultant_payments WHERE id = ? AND influencer_id = ?')->execute([$pid, $id]);
+            log_activity(null, 'consultant_payment_deleted', $inf['code'] . ': removed ' . inr((int) $p['amount']) . ' paid on ' . $p['paid_on'], (int) $me['id']);
+            flash('Payment removed.');
+        }
+        redirect('influencer.php?id=' . $id . '#payments');
     }
     redirect('influencer.php?id=' . $id);
 }
@@ -104,7 +131,7 @@ page_start($inf['name'], $me);
   </div>
   <div class="cp-profile-side"><?= $inf['active'] ? '<span class="cp-stage cp-stage--done">Active</span>' : '<span class="cp-stage cp-stage--disqualified">Paused</span>' ?></div>
   <div class="pt-linkcard" style="grid-column:1/-1;margin:0">
-    <div class="pt-codebox"><small>Referral code (permanent)</small><b class="pt-code"><?= h($inf['code']) ?></b><span>Every link they share carries this code.</span></div>
+    <div class="pt-codebox"><small>Referral code (permanent)</small><b class="pt-code"><?= h($inf['code']) ?></b><span>Every link they share carries this code.</span><span>Student discount: <b style="color:#fff"><?= (int) $inf['discount'] ? inr((int) $inf['discount']) . ' off the application fee' : 'none' ?></b> (the consultant chooses this in their panel)</span></div>
     <div class="pt-links">
       <?php foreach (['apply' => 'Apply page link', 'home' => 'Website link'] as $k => $label): ?>
         <div class="pt-link"><label for="l-<?= $k ?>"><b><?= $label ?></b></label>
@@ -145,6 +172,59 @@ page_start($inf['name'], $me);
   </table>
 </section>
 <?php endif; ?>
+
+<?php
+  $payments = consultant_payments($id);
+  $paid = array_sum(array_map(fn($p) => (int) $p['amount'], $payments));
+  $released = $e['total'] - $e['upcoming'];
+  $payForm = function (?array $p) use ($inf): string {
+      ob_start(); ?>
+      <form method="post" class="cp-formgrid" style="margin-top:6px"><?= csrf_field() ?>
+        <input type="hidden" name="do" value="<?= $p ? 'pay_edit' : 'pay_add' ?>"><?php if ($p): ?><input type="hidden" name="pay_id" value="<?= (int) $p['id'] ?>"><?php endif; ?>
+        <label>Amount paid (₹)<input type="number" name="amount" min="1" step="1" required value="<?= $p ? (int) $p['amount'] : '' ?>" placeholder="e.g. 5000"></label>
+        <label>Paid on<input type="date" name="paid_on" required max="<?= date('Y-m-d') ?>" value="<?= h($p['paid_on'] ?? date('Y-m-d')) ?>"></label>
+        <label>Method<select name="method"><option value="">—</option><?php foreach (CONSULTANT_PAY_METHODS as $m): ?><option<?= ($p['method'] ?? 'Bank transfer') === $m ? ' selected' : '' ?>><?= h($m) ?></option><?php endforeach; ?></select></label>
+        <label>Reference / UTR <small>(optional)</small><input name="reference" maxlength="100" value="<?= h($p['reference'] ?? '') ?>" placeholder="Bank / UPI transaction ID"></label>
+        <label class="cp-span">Note <small>(optional — visible to <?= h(explode(' ', $inf['name'])[0]) ?>)</small><input name="note" maxlength="255" value="<?= h($p['note'] ?? '') ?>" placeholder="e.g. Application payouts for November"></label>
+        <div class="cp-span"><button class="cp-btn cp-btn--primary"><?= $p ? 'Save changes' : 'Record payment' ?></button></div>
+      </form>
+      <?php return (string) ob_get_clean();
+  };
+?>
+<section class="cp-card" id="payments" style="margin-bottom:18px">
+  <div class="cp-cardhead"><h2>Money paid to <?= h($inf['name']) ?></h2></div>
+  <p class="cp-muted cp-cardsub">Record each amount you transfer to their bank account (done outside this site). This is only a record — no money moves from here. The consultant sees the total and every entry in their partner panel.</p>
+  <section class="cp-kpis" style="margin:8px 0 14px">
+    <div class="cp-kpi cp-kpi--hero"><small>Paid so far</small><b><?= inr($paid) ?></b><span><?= count($payments) ?> payment<?= count($payments) === 1 ? '' : 's' ?> recorded</span></div>
+    <div class="cp-kpi"><small>Total earned</small><b><?= inr($e['total']) ?></b><span><?= inr($released) ?> due by today</span></div>
+    <div class="cp-kpi"><small>Balance due now</small><b><?= inr(max(0, $released - $paid)) ?></b><span><?= $paid > $released ? inr($paid - $released) . ' paid in advance' : 'earned, release date passed, not yet paid' ?></span></div>
+    <div class="cp-kpi"><small>Not yet due</small><b><?= inr($e['upcoming']) ?></b><span>release date not reached yet</span></div>
+  </section>
+  <details<?= $payments ? '' : ' open' ?>><summary class="cp-btn cp-btn--small" style="display:inline-flex">+ Record a payment</summary><?= $payForm(null) ?></details>
+  <div class="cp-table-wrap" style="margin-top:14px">
+  <table class="cp-table">
+    <thead><tr><th>Paid on</th><th class="cp-num">Amount</th><th>Method</th><th>Reference</th><th>Note</th><th>Recorded</th><th></th></tr></thead>
+    <tbody>
+    <?php if (!$payments): ?><tr><td colspan="7" class="cp-empty">No payments recorded yet.</td></tr><?php endif; ?>
+    <?php foreach ($payments as $p): ?>
+      <tr>
+        <td><?= h(dt($p['paid_on'], 'd M Y')) ?></td>
+        <td class="cp-num"><b><?= inr((int) $p['amount']) ?></b></td>
+        <td><?= h($p['method'] ?: '—') ?></td>
+        <td><?= h($p['reference'] ?: '—') ?></td>
+        <td><small><?= h($p['note']) ?></small></td>
+        <td><small class="cp-muted" data-tip="<?= h(dt($p['created_at'])) ?>"><?= h(ago($p['created_at'])) ?><?= $p['updated_at'] ? ' · edited' : '' ?></small></td>
+        <td style="white-space:nowrap">
+          <button type="button" class="cp-btn cp-btn--small" onclick="var r=document.getElementById('pe-<?= (int) $p['id'] ?>');r.hidden=!r.hidden">Edit</button>
+          <form method="post" style="display:inline" onsubmit="return confirm('Remove this payment of <?= h(inr((int) $p['amount'])) ?>? The consultant will no longer see it.')"><?= csrf_field() ?><input type="hidden" name="do" value="pay_delete"><input type="hidden" name="pay_id" value="<?= (int) $p['id'] ?>"><button class="cp-btn cp-btn--small cp-btn--danger">Delete</button></form>
+        </td>
+      </tr>
+      <tr id="pe-<?= (int) $p['id'] ?>" hidden><td colspan="7"><?= $payForm($p) ?></td></tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table>
+  </div>
+</section>
 
 <section class="cp-row cp-row--2-1">
   <div class="cp-card"><div class="cp-cardhead"><h2>Sign-ups per day</h2></div><p class="cp-muted cp-cardsub">Last 30 days · hover a bar for link visits that day</p>

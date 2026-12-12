@@ -143,7 +143,11 @@ $muModel = [
 
 /* Faculty model — scroll-driven like $muModel. Each person: [photo, name, role, (optional experience line,) credential ('' hides the line)]. The last item is always the bottom tag; any item between role and it shows as an extra line under the role.
  * Language & Full-Time use real photos from assets/images/. Visiting Faculty is still PLACEHOLDER (Pexels stock) — replace before going live. */
-function mu_fac_img(string $dir, string $file): string { return 'assets/images/' . rawurlencode($dir) . '/' . rawurlencode($file); } // folder/file names contain spaces and &
+function mu_fac_img(string $dir, string $file): string {
+    $rel = 'assets/images/' . $dir . '/' . $file;
+    $v = @filemtime(__DIR__ . '/' . $rel);
+    return 'assets/images/' . rawurlencode($dir) . '/' . rawurlencode($file) . ($v ? '?v=' . $v : '');
+} // folder/file names contain spaces and &
 function mu_photo(string $id, int $w = 480): string { return 'https://images.pexels.com/photos/' . $id . '/pexels-photo-' . $id . '.jpeg?auto=compress&cs=tinysrgb&w=' . $w . '&h=' . round($w * 1.05) . '&fit=crop'; }
 $muFaculty = [
     ['n' => '40', 'b' => 'Language & Global Exposure', 'l' => 'Certified language trainers and global-placement experts preparing you for Germany, Japan, Dubai & beyond.',
@@ -198,7 +202,7 @@ function mu_nav(string $prefix, string $label): string {
 }
 function mu_flags(array $keys, string $cls = 'mu-flag'): string {
     global $muFlags; $o = '';
-    foreach ($keys as $k) { $o .= '<img class="' . $cls . '" src="' . mu_e($muFlags[$k][0]) . '" alt="' . mu_e($muFlags[$k][1]) . ' flag" width="28" height="19" loading="lazy">'; }
+    foreach ($keys as $k) { $o .= '<img class="' . $cls . '" src="' . mu_e($muFlags[$k][0]) . '" alt="' . mu_e($muFlags[$k][1]) . ' flag" width="28" height="19" loading="lazy" decoding="async">'; }
     return $o;
 }
 /* A thumbnail that opens the video popup */
@@ -217,7 +221,7 @@ function mu_section(string $name): void {
 case 'hero': ?>
   <div class="mu-hero-pin" data-hero-pin>
   <section class="mu-hero" id="hero">
-    <video class="mu-hero-video" autoplay muted loop playsinline preload="auto" poster="assets/images/hero.png" aria-hidden="true">
+    <video class="mu-hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/images/hero.webp" aria-hidden="true">
       <source src="<?= mu_e($mu['hero_bg']) ?>" type="video/mp4">
     </video>
     <div class="mu-hero-shade"></div>
@@ -260,9 +264,7 @@ case 'hero': ?>
         <!-- Campus video: small card here, grows to fill the hero as you scroll (mastersunion.org style) -->
         <div class="mu-campus-slot">
           <div class="mu-campus" data-campus>
-            <video class="mu-campus-video" autoplay muted loop playsinline preload="auto" poster="<?= mu_e($mu['campus_reel']['poster']) ?>" aria-label="Campus video">
-              <source src="<?= mu_e($mu['campus_reel']['src']) ?>" type="video/mp4">
-            </video>
+            <video class="mu-campus-video lazy-video" data-src="<?= mu_e($mu['campus_reel']['src']) ?>" muted loop playsinline preload="none" poster="<?= mu_e($mu['campus_reel']['poster']) ?>" aria-label="Campus video"></video>
             <span class="mu-campus-shade" aria-hidden="true"></span>
             <span class="mu-campus-label">Explore our campus</span>
             <button type="button" class="mu-campus-mute" data-campus-mute aria-label="Unmute video" aria-pressed="false">

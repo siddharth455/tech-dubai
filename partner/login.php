@@ -9,7 +9,7 @@ $email = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     csrf_check();
     $email = strtolower(clean_str($_POST['email'] ?? '', 150));
-    if (!rate_limit('partner-login:' . client_ip(), 10, 900)) {
+    if (!rate_limit('partner-login:' . client_ip(), 10, 900) || ($email !== '' && !rate_limit('partner-login-u:' . sha1($email), 10, 900))) {
         $err = 'Too many attempts. Please wait 15 minutes.';
     } else {
         $st = db()->prepare('SELECT * FROM influencers WHERE email = ?');
@@ -19,6 +19,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!$p['active']) {
                 $err = 'Your partner account is paused. Please contact the Career Buddy College+ team.';
             } else {
+                db()->prepare('DELETE FROM rate_limits WHERE k = ?')->execute(['partner-login-u:' . sha1($email)]);
                 if (password_needs_rehash($p['password_hash'], PASSWORD_DEFAULT)) {
                     db()->prepare('UPDATE influencers SET password_hash = ? WHERE id = ?')->execute([password_hash((string) $_POST['password'], PASSWORD_DEFAULT), $p['id']]);
                 }

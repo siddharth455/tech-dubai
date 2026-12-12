@@ -48,7 +48,7 @@ function rzp_api(string $method, string $path, ?array $body = null): array
 function rzp_order_for(array $row): array
 {
     $fee = app_data($row)['fee'] ?? [];
-    $amount = (int) cfg('app_fee') * 100; // paise
+    $amount = fee_due($row, 'fee') * 100; // paise — application fee after any referral discount
     if (!empty($fee['order']) && (int) ($fee['order_amount'] ?? 0) === $amount && strtotime((string) ($fee['order_at'] ?? '')) > time() - 12 * 3600) {
         return ['id' => $fee['order'], 'amount' => $amount];
     }
@@ -92,11 +92,12 @@ function rzp_confirm_payment(int $applicantId, string $orderId, string $paymentI
         $p = rzp_api('POST', '/payments/' . rawurlencode($paymentId) . '/capture', ['amount' => (int) $p['amount'], 'currency' => 'INR']);
     }
     if (($p['status'] ?? '') !== 'captured') throw new RuntimeException('The payment has not gone through yet (status: ' . ($p['status'] ?? '?') . ').');
-    if ((int) $p['amount'] < (int) cfg('app_fee') * 100) throw new RuntimeException('The amount paid does not match the fee.');
+    if ((int) $p['amount'] + 0.001 < fee_min_accepted($row, isset($fee['order_amount']) ? $fee['order_amount'] / 100 : null) * 100) throw new RuntimeException('The amount paid does not match the fee.');
 
     // mark it paid only if nobody else (checkout vs webhook) did in the same moment
     $method = 'Razorpay' . (!empty($p['method']) ? ' · ' . strtoupper((string) $p['method']) : '') . (rzp_test_mode() ? ' (TEST)' : '');
     $new = ['paid' => true, 'amount' => intdiv((int) $p['amount'], 100), 'txn' => $paymentId, 'order' => $orderId, 'method' => $method, 'at' => date('c')];
+    $new += fee_discount_fields($row, (float) $new['amount']);
     $st = db()->prepare("UPDATE applicants SET fee = ? WHERE id = ? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(fee, '$.paid')), 'false') <> 'true'");
     $st->execute([jencode($new), $applicantId]);
     if ($st->rowCount() === 1) {

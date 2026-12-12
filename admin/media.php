@@ -19,16 +19,20 @@ if (isset($_GET['video'])) {
 
 $root = realpath(APP_ROOT . '/storage');
 $file = $path ? realpath(APP_ROOT . '/storage/' . $path) : false;
-if (!$file || !$root || !str_starts_with($file, $root) || !is_file($file)) { http_response_code(404); exit('Not found'); }
+if (!$file || !$root || !str_starts_with($file, $root . DIRECTORY_SEPARATOR) || !is_file($file)) { http_response_code(404); exit('Not found'); }
 if ($mime === 'video/x-matroska') $mime = 'video/webm';
+$allowedMimes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp', 'video/x-m4v', 'image/jpeg'];
+$forceDownload = !empty($_GET['download']) || !in_array($mime, $allowedMimes, true);
+if (!in_array($mime, $allowedMimes, true)) $mime = 'application/octet-stream';
 
 $size = filesize($file);
 $start = 0;
 $end = $size - 1;
 header('Content-Type: ' . $mime);
+header("Content-Security-Policy: default-src 'none'; media-src 'self'");
 header('Accept-Ranges: bytes');
 header('Cache-Control: private, max-age=3600');
-if (!empty($_GET['download'])) header('Content-Disposition: attachment; filename="' . basename($file) . '"');
+if ($forceDownload) header('Content-Disposition: attachment; filename="' . basename($file) . '"');
 
 if (isset($_SERVER['HTTP_RANGE']) && preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'], $m)) {
     if ($m[1] === '' && $m[2] !== '') { $start = max(0, $size - (int) $m[2]); }

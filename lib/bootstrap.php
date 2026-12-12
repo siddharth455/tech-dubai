@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 const APP_ROOT = __DIR__ . '/..';
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 8;
 
 $GLOBALS['CFG'] = require APP_ROOT . '/config/config.php';
 date_default_timezone_set('Asia/Kolkata');
@@ -80,13 +80,13 @@ function db_problem(Throwable $e): ?string
     if (!$e instanceof PDOException) return null;
     $m = $e->getMessage();
     $c = cfg('db');
-    $where = ' (settings file: config/' . cfg('env_file') . ', database: ' . $c['name'] . ', user: ' . $c['user'] . ')';
+    $where = is_local() ? ' (settings file: config/' . cfg('env_file') . ', database: ' . $c['name'] . ', user: ' . $c['user'] . ')' : '';
     if (str_contains($m, '[1045]') || str_contains($m, 'Access denied')) return 'The database refused the username or password' . $where . '. Check the password in the settings file matches the one in the hosting panel.';
     if (str_contains($m, '[1044]')) return 'The database user has no access to this database' . $where . '. In the hosting panel, make sure the user belongs to the database.';
     if (str_contains($m, '[1049]') || str_contains($m, 'Unknown database')) return 'The database does not exist' . $where . '. Create it in the hosting panel, or fix the name in the settings file.';
     if (str_contains($m, '[2002]') || str_contains($m, '[2005]') || str_contains($m, '[2006]')) return 'The database server could not be reached' . $where . '. Check the database host (usually "localhost").';
     if (str_contains($m, 'could not find driver')) return 'PHP on this server has no MySQL support (pdo_mysql). Turn it on in the hosting panel → PHP extensions.';
-    if (preg_match('/SQLSTATE\[(42|HY)/', $m)) return 'A database command failed while setting up the tables' . $where . ': ' . mb_substr(preg_replace('/^SQLSTATE\[[^\]]+\]:?\s*/', '', $m), 0, 200);
+    if (is_local() && preg_match('/SQLSTATE\[(42|HY)/', $m)) return 'A database command failed while setting up the tables' . $where . ': ' . mb_substr(preg_replace('/^SQLSTATE\[[^\]]+\]:?\s*/', '', $m), 0, 200);
     return null;
 }
 
@@ -232,6 +232,26 @@ function migrate(PDO $pdo): void
     $cols = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'applicants'")->fetchAll(PDO::FETCH_COLUMN);
     if (!in_array('ref_visitor', $cols, true)) $pdo->exec('ALTER TABLE applicants ADD COLUMN ref_visitor CHAR(32) NULL AFTER referred_at');
 
+    // v7: the discount (₹) a consultant's referral code gives students on the application fee (0 = no discount)
+    $icols = $pdo->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'influencers'")->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('discount', $icols, true)) $pdo->exec('ALTER TABLE influencers ADD COLUMN discount INT UNSIGNED NOT NULL DEFAULT 0 AFTER active');
+
+    // v8: money actually paid to a consultant, recorded by hand by an admin (bank transfer / UPI done outside the site)
+    $pdo->exec("CREATE TABLE IF NOT EXISTS consultant_payments (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        influencer_id INT UNSIGNED NOT NULL,
+        amount INT UNSIGNED NOT NULL,
+        paid_on DATE NOT NULL,
+        method VARCHAR(30) NOT NULL DEFAULT '',
+        reference VARCHAR(100) NOT NULL DEFAULT '',
+        note VARCHAR(255) NOT NULL DEFAULT '',
+        created_by INT UNSIGNED NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NULL,
+        KEY k_inf (influencer_id, paid_on),
+        CONSTRAINT fk_pay_inf FOREIGN KEY (influencer_id) REFERENCES influencers(id) ON DELETE CASCADE
+    ) $t");
+
     $pdo->prepare("REPLACE INTO settings (k, v) VALUES ('schema_version', ?)")->execute([(string) SCHEMA_VERSION]);
 }
 
@@ -294,6 +314,8 @@ function start_session(): void
     session_name('cbcsid');
     session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
     ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.cookie_httponly', '1');
     ini_set('session.gc_maxlifetime', '28800');
     session_start();
 }

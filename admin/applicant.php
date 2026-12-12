@@ -19,7 +19,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     switch ($do) {
         case 'fee_paid':
-            $amount = (int) ($_POST['amount'] ?? cfg('app_fee'));
+            $amount = max(0, (int) ($_POST['amount'] ?? fee_due($row, 'fee')));
             $ref = clean_str($_POST['ref'] ?? '', 80);
             $method = clean_str($_POST['method'] ?? '', 40) ?: 'Offline';
             if (!step_unlocked('fee', $d) || !empty($d['fee']['paid'])) { flash('The fee can only be marked paid after Student Details are submitted.', 'err'); break; }
@@ -35,7 +35,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             break;
 
         case 'registration_paid':
-            $amount = (int) ($_POST['amount'] ?? fee_amount('registration'));
+            $amount = max(0, (int) ($_POST['amount'] ?? fee_amount('registration')));
             $ref = clean_str($_POST['ref'] ?? '', 80);
             $method = clean_str($_POST['method'] ?? '', 40) ?: 'Offline';
             if (!offer_accepted($d) || !empty($d['registration']['paid'])) { flash('The registration fee can only be marked paid for an accepted applicant who has not paid yet.', 'err'); break; }
@@ -54,7 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $slot = strtotime((string) ($_POST['slot'] ?? ''));
             $link = trim((string) ($_POST['link'] ?? ''));
             if (!$slot) { flash('Please pick a date and time.', 'err'); break; }
-            if ($link !== '' && !filter_var($link, FILTER_VALIDATE_URL)) { flash('The meeting link must be a full web address (https://…).', 'err'); break; }
+            if ($link !== '' && (!preg_match('#^https?://#i', $link) || !filter_var($link, FILTER_VALIDATE_URL))) { flash('The meeting link must be a full web address (https://…).', 'err'); break; }
             if (!step_unlocked('interview', $d)) { flash('The applicant has not reached the interview step yet.', 'err'); break; }
             if (!interview_lock_slot($id, $slot, 'admin')) {
                 $st = db()->prepare('SELECT a.id, a.name FROM interview_slots s JOIN applicants a ON a.id = s.applicant_id WHERE s.slot_at = ?');
@@ -246,12 +246,12 @@ $logRows = $log->fetchAll();
   </section>
 
   <section class="cp-card" id="sec-fee"><h2>2. Application fee <?= $badge(!empty($d['fee']['paid']), !empty($d['fee']['paid']) ? 'Paid' : 'Not paid') ?></h2>
-    <?php if (!empty($d['fee']['paid'])): $kv(['Amount' => '₹' . number_format((float) $d['fee']['amount']), 'Reference' => $d['fee']['txn'] ?? '', 'Razorpay order' => $d['fee']['order'] ?? '', 'Method' => $d['fee']['method'] ?? '', 'Date' => dt($d['fee']['at'] ?? null), 'Confirmed by' => $d['fee']['by'] ?? 'Online']); ?>
+    <?php if (!empty($d['fee']['paid'])): $kv(['Amount' => '₹' . number_format((float) $d['fee']['amount']) . (!empty($d['fee']['discount']) ? ' (₹' . number_format((float) $d['fee']['discount']) . ' referral discount' . (!empty($d['fee']['coupon']) ? ', code ' . $d['fee']['coupon'] : '') . ')' : ''), 'Reference' => $d['fee']['txn'] ?? '', 'Razorpay order' => $d['fee']['order'] ?? '', 'Method' => $d['fee']['method'] ?? '', 'Date' => dt($d['fee']['at'] ?? null), 'Confirmed by' => $d['fee']['by'] ?? 'Online']); ?>
       <form method="post" onsubmit="return confirm('Remove this payment?')"><?= csrf_field() ?><input type="hidden" name="do" value="fee_undo"><button class="cp-btn cp-btn--small">Undo payment</button></form>
     <?php elseif (step_unlocked('fee', $d)): ?>
       <form method="post" class="cp-inline">
         <?= csrf_field() ?><input type="hidden" name="do" value="fee_paid">
-        <label>Amount (₹)<input type="number" name="amount" value="<?= (int) cfg('app_fee') ?>" min="0" required></label>
+        <label>Amount (₹)<input type="number" name="amount" value="<?= fee_due($row, 'fee') ?>" min="0" required></label>
         <label>Method<select name="method"><option>UPI</option><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Other</option></select></label>
         <label>Reference / UTR<input name="ref" placeholder="Transaction ID"></label>
         <button class="cp-btn cp-btn--primary">Mark fee as paid</button>

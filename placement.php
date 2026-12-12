@@ -193,34 +193,10 @@
     </div>
       <div class="marquee-container">
       <div class="marquee-content">
-        <div class="marquee-item"><img src="assets/images/accord-logo.webp" alt="Accord"></div>
-        <div class="marquee-item"><img src="assets/images/fortis-logo.webp" alt="Fortis"></div>
-        <div class="marquee-item"><img src="assets/images/lif-care-logo.webp" alt="Life Care"></div>
-        <div class="marquee-item"><img src="assets/images/metro-logo.webp" alt="Metro Hospital"></div>
-        <div class="marquee-item"><img src="assets/images/apollo-logo.webp" alt="Apollo"></div>
-        <div class="marquee-item"><img src="assets/images/max-logo.webp" alt="Max Healthcare"></div>
-        
-        <!-- Duplicates for seamless loop -->
-        <div class="marquee-item"><img src="assets/images/accord-logo.webp" alt="Accord"></div>
-        <div class="marquee-item"><img src="assets/images/fortis-logo.webp" alt="Fortis"></div>
-        <div class="marquee-item"><img src="assets/images/lif-care-logo.webp" alt="Life Care"></div>
-        <div class="marquee-item"><img src="assets/images/metro-logo.webp" alt="Metro Hospital"></div>
-        <div class="marquee-item"><img src="assets/images/apollo-logo.webp" alt="Apollo"></div>
-        <div class="marquee-item"><img src="assets/images/max-logo.webp" alt="Max Healthcare"></div>
-
-        <div class="marquee-item"><img src="assets/images/accord-logo.webp" alt="Accord"></div>
-        <div class="marquee-item"><img src="assets/images/fortis-logo.webp" alt="Fortis"></div>
-        <div class="marquee-item"><img src="assets/images/lif-care-logo.webp" alt="Life Care"></div>
-        <div class="marquee-item"><img src="assets/images/metro-logo.webp" alt="Metro Hospital"></div>
-        <div class="marquee-item"><img src="assets/images/apollo-logo.webp" alt="Apollo"></div>
-        <div class="marquee-item"><img src="assets/images/max-logo.webp" alt="Max Healthcare"></div>
-
-        <div class="marquee-item"><img src="assets/images/accord-logo.webp" alt="Accord"></div>
-        <div class="marquee-item"><img src="assets/images/fortis-logo.webp" alt="Fortis"></div>
-        <div class="marquee-item"><img src="assets/images/lif-care-logo.webp" alt="Life Care"></div>
-        <div class="marquee-item"><img src="assets/images/metro-logo.webp" alt="Metro Hospital"></div>
-        <div class="marquee-item"><img src="assets/images/apollo-logo.webp" alt="Apollo"></div>
-        <div class="marquee-item"><img src="assets/images/max-logo.webp" alt="Max Healthcare"></div>
+        <?php $plLogos = [['accord-logo.webp', 'Accord'], ['fortis-logo.webp', 'Fortis'], ['lif-care-logo.webp', 'Life Care'], ['metro-logo.webp', 'Metro Hospital'], ['apollo-logo.webp', 'Apollo'], ['max-logo.webp', 'Max Healthcare']];
+        for ($rep = 0; $rep < 4; $rep++): foreach ($plLogos as [$logoFile, $logoAlt]): ?>
+        <div class="marquee-item"><img src="assets/images/<?= $logoFile ?>" alt="<?= $logoAlt ?>" loading="lazy" decoding="async"></div>
+        <?php endforeach; endfor; ?>
       </div>
     </div>
 </section>

@@ -19,13 +19,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" />
   
   <!-- Swiper CSS -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
   <!-- External CSS -->
   <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>" />
   <link rel="stylesheet" href="assets/css/mu-home.css?v=<?= filemtime(__DIR__ . '/assets/css/mu-home.css') ?>" />
   <link rel="stylesheet" href="assets/css/mu-home-enhance.css?v=<?= filemtime(__DIR__ . '/assets/css/mu-home-enhance.css') ?>" />
   <?php require_once 'mu-home.php'; ?>
-  <link rel="preload" as="video" href="<?= mu_e($mu['hero_bg']) ?>" type="video/mp4" />
+  <link rel="preload" as="image" href="assets/images/hero.webp" />
   <link rel="icon" type="image/x-icon" href="assets/images/cbc.logo.png">
 
   <!-- Canonical --> 
@@ -172,34 +172,10 @@ A1 to B2.",
     </div>
     <div class="marquee-container">
       <div class="marquee-content">
-        <div class="marquee-item"><img src="assets/images/accord-logo.webp" alt="Accord"></div>
-        <div class="marquee-item"><img src="assets/images/fortis-logo.webp" alt="Fortis"></div>
-        <div class="marquee-item"><img src="assets/images/lif-care-logo.webp" alt="Life Care"></div>
-        <div class="marquee-item"><img src="assets/images/metro-logo.webp" alt="Metro Hospital"></div>
-        <div class="marquee-item"><img src="assets/images/apollo-logo.webp" alt="Apollo"></div>
-        <div class="marquee-item"><img src="assets/images/max-logo.webp" alt="Max Healthcare"></div>
-        
-        <!-- Duplicates for seamless loop -->
-        <div class="marquee-item"><img src="assets/images/accord-logo.webp" alt="Accord"></div>
-        <div class="marquee-item"><img src="assets/images/fortis-logo.webp" alt="Fortis"></div>
-        <div class="marquee-item"><img src="assets/images/lif-care-logo.webp" alt="Life Care"></div>
-        <div class="marquee-item"><img src="assets/images/metro-logo.webp" alt="Metro Hospital"></div>
-        <div class="marquee-item"><img src="assets/images/apollo-logo.webp" alt="Apollo"></div>
-        <div class="marquee-item"><img src="assets/images/max-logo.webp" alt="Max Healthcare"></div>
-
-        <div class="marquee-item"><img src="assets/images/accord-logo.webp" alt="Accord"></div>
-        <div class="marquee-item"><img src="assets/images/fortis-logo.webp" alt="Fortis"></div>
-        <div class="marquee-item"><img src="assets/images/lif-care-logo.webp" alt="Life Care"></div>
-        <div class="marquee-item"><img src="assets/images/metro-logo.webp" alt="Metro Hospital"></div>
-        <div class="marquee-item"><img src="assets/images/apollo-logo.webp" alt="Apollo"></div>
-        <div class="marquee-item"><img src="assets/images/max-logo.webp" alt="Max Healthcare"></div>
-
-        <div class="marquee-item"><img src="assets/images/accord-logo.webp" alt="Accord"></div>
-        <div class="marquee-item"><img src="assets/images/fortis-logo.webp" alt="Fortis"></div>
-        <div class="marquee-item"><img src="assets/images/lif-care-logo.webp" alt="Life Care"></div>
-        <div class="marquee-item"><img src="assets/images/metro-logo.webp" alt="Metro Hospital"></div>
-        <div class="marquee-item"><img src="assets/images/apollo-logo.webp" alt="Apollo"></div>
-        <div class="marquee-item"><img src="assets/images/max-logo.webp" alt="Max Healthcare"></div>
+        <?php $marqueeLogos = [['accord-logo.webp', 'Accord'], ['fortis-logo.webp', 'Fortis'], ['lif-care-logo.webp', 'Life Care'], ['metro-logo.webp', 'Metro Hospital'], ['apollo-logo.webp', 'Apollo'], ['max-logo.webp', 'Max Healthcare']];
+        for ($rep = 0; $rep < 4; $rep++): foreach ($marqueeLogos as [$logoFile, $logoAlt]): ?>
+        <div class="marquee-item"><img src="assets/images/<?= $logoFile ?>" alt="<?= $logoAlt ?>" loading="lazy" decoding="async"></div>
+        <?php endforeach; endfor; ?>
       </div>
     </div>
   </section>
@@ -495,15 +471,22 @@ function initAITrendsCharts() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Initialize charts when section comes into view
+    // Lazy-load Chart.js and initialize charts only when #ai-trends scrolls near view
     const aiTrendsSection = document.getElementById('ai-trends');
     if (aiTrendsSection) {
+        const loadAndInitCharts = () => {
+            if (typeof Chart !== 'undefined') { initAITrendsCharts(); return; }
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+            s.onload = initAITrendsCharts;
+            document.head.appendChild(s);
+        };
         const chartObserver = new IntersectionObserver((entries) => {
             if (entries[0].isIntersecting) {
-                initAITrendsCharts();
+                loadAndInitCharts();
                 chartObserver.unobserve(aiTrendsSection);
             }
-        }, { threshold: 0.2 });
+        }, { rootMargin: '250px 0px', threshold: 0.05 });
         chartObserver.observe(aiTrendsSection);
     }
 });
@@ -604,9 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
   </section>
 
 
-  <!-- External JS -->
-  <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
-  <script src="assets/js/script.js"></script>
+  <!-- External JS (deferred, single Swiper bundle, no unused Three.js/Lenis) -->
 <!-- Footer -->
     <footer class="footer">
         <div class="container">
@@ -632,18 +613,16 @@ Where a university or a programme is listed on CBC website, CBC acts as the indu
             </div>
         </div>
     </footer>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script defer src="assets/js/script.js?v=<?= filemtime(__DIR__ . '/assets/js/script.js') ?>"></script>
 
     <!-- Shared video popup + video section behaviour -->
     <?php mu_section('modal'); ?>
     <?php mu_section('mobilecta'); ?>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="assets/js/mu-home.js?v=<?= filemtime(__DIR__ . '/assets/js/mu-home.js') ?>"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="assets/js/mu-home.js?v=<?= filemtime(__DIR__ . '/assets/js/mu-home.js') ?>"></script>
 
 </body>
 </html>

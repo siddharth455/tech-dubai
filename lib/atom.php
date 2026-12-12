@@ -83,10 +83,10 @@ function atom_purpose_from_txn(string $txn): string
  */
 function atom_create_token(array $row, string $purpose = 'fee'): array
 {
-    $amount = fee_amount($purpose);
+    $amount = fee_due($row, $purpose); // application fee after any referral discount
 
     $d = app_data($row)['details'] ?? [];
-    $email = (string) ($d['email'] ?? $row['email'] ?? '');
+    $email = trim((string) (($d['email'] ?? '') ?: ($row['email'] ?? '')));
     $mobile = substr(preg_replace('/\D/', '', (string) $row['phone']) ?? '', -10);
     $txn = atom_txn_id((int) $row['id'], $purpose);
 
@@ -194,7 +194,10 @@ function atom_handle_response(string $encData): array
         return ['status' => 'failed', 'message' => $msg, 'applicant' => $applicantId, 'purpose' => $purpose];
     }
     if (($fee['order'] ?? '') !== $txn) app_log('Atom paid an older transaction of this applicant', $logCtx); // still a real, signed payment
-    if ((float) ($pi['payDetails']['amount'] ?? 0) + 0.001 < (float) fee_amount($purpose)) {
+    $minOk = $purpose === 'fee'
+        ? fee_min_accepted($row, ($fee['order'] ?? '') === $txn && isset($fee['order_amount']) ? (float) $fee['order_amount'] : null)
+        : (float) fee_amount($purpose);
+    if ((float) ($pi['payDetails']['amount'] ?? 0) + 0.001 < $minOk) {
         app_log('Atom amount lower than the fee', $logCtx);
         throw new RuntimeException('The amount paid does not match the fee.');
     }
@@ -204,6 +207,7 @@ function atom_handle_response(string $encData): array
     $method = 'NTT Data' . ($sub !== '' ? ' · ' . $sub : '') . (atom_is_uat() ? ' (TEST)' : '');
     $new = ['paid' => true, 'gateway' => 'atom', 'amount' => (float) $pi['payDetails']['amount'] + 0, 'txn' => $atomTxn, 'order' => $txn,
             'bank_txn' => (string) ($pi['payModeSpecificData']['bankDetails']['bankTxnId'] ?? ''), 'method' => $method, 'at' => date('c')];
+    if ($purpose === 'fee') $new += fee_discount_fields($row, (float) $new['amount']);
     $col = $purpose === 'registration' ? 'registration' : 'fee'; // fixed column names, never from the request
     $st = db()->prepare("UPDATE applicants SET `$col` = ? WHERE id = ? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(`$col`, '$.paid')), 'false') <> 'true'");
     $st->execute([jencode($new), $applicantId]);

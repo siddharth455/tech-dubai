@@ -243,6 +243,7 @@ function activity_label(string $a): string
         'result_published' => 'Result published', 'result_withdrawn' => 'Result withdrawn', 'crm_resend' => 'Lead re-sent to CRM', 'note' => 'Note',
         'admission_round_changed' => 'Admission round changed', 'influencer_added' => 'Consultant added', 'influencer_edited' => 'Consultant edited', 'influencer_paused' => 'Consultant paused',
         'influencer_activated' => 'Consultant activated', 'influencer_password_reset' => 'Consultant password reset',
+        'consultant_paid' => 'Consultant payment recorded', 'consultant_payment_edited' => 'Consultant payment edited', 'consultant_payment_deleted' => 'Consultant payment removed',
         'registration_paid' => 'Paid the registration fee', 'registration_marked_paid' => 'Registration fee confirmed by admin',
         'registration_unmarked' => 'Registration fee payment removed', 'registration_pending' => 'Registration fee pending at bank',
         'registration_failed' => 'Registration fee payment failed', 'offer_letter_viewed' => 'Opened the offer letter',

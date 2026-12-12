@@ -20,6 +20,55 @@ function journey_closed(array $d): bool { return !empty($d['result']['decision']
 /** ₹ amount for an online payment purpose: 'fee' (application) or 'registration' */
 function fee_amount(string $purpose): int { return (int) cfg($purpose === 'registration' ? 'reg_fee' : 'app_fee'); }
 
+/** the discounts (₹ off the application fee) a consultant can choose for their referral code — one at a time */
+const REFERRAL_DISCOUNTS = [250, 500, 1000];
+
+/**
+ * What this student pays for the application fee. A student linked to a consultant (through their link or by
+ * entering the referral code) gets the discount that consultant has chosen — read live, so a change by the
+ * consultant applies to every student who has not paid yet. Only the application fee is ever discounted.
+ * Returns ['list' => 2500, 'discount' => 500, 'due' => 2000, 'code' => 'PRIYA27' | null].
+ */
+function app_fee_quote(array $row): array
+{
+    $list = fee_amount('fee');
+    $q = ['list' => $list, 'discount' => 0, 'due' => $list, 'code' => null];
+    if (empty($row['influencer_id'])) return $q;
+    $st = db()->prepare('SELECT code, discount FROM influencers WHERE id = ? AND active = 1');
+    $st->execute([(int) $row['influencer_id']]);
+    $inf = $st->fetch();
+    if (!$inf) return $q;
+    $q['code'] = $inf['code'];
+    $disc = in_array((int) $inf['discount'], REFERRAL_DISCOUNTS, true) ? (int) $inf['discount'] : 0;
+    $disc = min($disc, max(0, $list - 1)); // never free (e.g. while app_fee is ₹1 for gateway testing)
+    $q['discount'] = $disc;
+    $q['due'] = $list - $disc;
+    return $q;
+}
+
+/** ₹ the student pays for a purpose, after any referral discount (application fee only) */
+function fee_due(array $row, string $purpose): int { return $purpose === 'fee' ? app_fee_quote($row)['due'] : fee_amount($purpose); }
+
+/**
+ * The lowest amount we accept as the application fee for a returning payment: the amount the order was created for
+ * (the consultant may have changed the discount since) or today's price, whichever is lower — never below the
+ * smallest price any referral code can give.
+ */
+function fee_min_accepted(array $row, ?float $orderAmount): float
+{
+    $floor = (float) max(1, fee_amount('fee') - max(REFERRAL_DISCOUNTS));
+    $due = (float) fee_due($row, 'fee');
+    return max($floor, $orderAmount !== null && $orderAmount > 0 ? min($due, $orderAmount) : $due);
+}
+
+/** extra fields saved with a paid application fee when a referral discount was given: list price, discount, code */
+function fee_discount_fields(array $row, float $paid): array
+{
+    $list = fee_amount('fee');
+    if ($paid + 0.001 >= $list) return [];
+    return ['list' => $list, 'discount' => (int) round($list - $paid), 'coupon' => (string) ($row['referral_code'] ?? '')];
+}
+
 
 /* ---------------- CBCAT: one unique paper per student, scored on the server ---------------- */
 require_once __DIR__ . '/cbcat_bank.php';
@@ -257,6 +306,12 @@ function client_view(array $row): array
             'program' => $row['program'], 'createdAt' => iso($row['created_at']),
         ],
         'data' => $d,
+        // application fee after any referral discount
+        'feeQuote' => (function () use ($row) {
+            $q = app_fee_quote($row);
+            return ['list' => $q['list'], 'discount' => $q['discount'], 'due' => $q['due'], 'code' => $q['code'],
+                'linked' => !empty($row['influencer_id'])];
+        })(),
     ];
 }
 

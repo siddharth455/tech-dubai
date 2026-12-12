@@ -198,6 +198,46 @@ function consultant_earnings(int $influencerId): array
     ];
 }
 
+/* ---------------- money paid to consultants (entered by hand in the admin panel) ---------------- */
+
+const CONSULTANT_PAY_METHODS = ['Bank transfer', 'UPI', 'Cheque', 'Cash', 'Other'];
+
+/** every payment recorded for a consultant, newest first */
+function consultant_payments(int $influencerId): array
+{
+    $st = db()->prepare('SELECT * FROM consultant_payments WHERE influencer_id = ? ORDER BY paid_on DESC, id DESC');
+    $st->execute([$influencerId]);
+    return $st->fetchAll();
+}
+
+/** ₹ paid so far to one consultant */
+function consultant_paid_total(int $influencerId): int
+{
+    $st = db()->prepare('SELECT COALESCE(SUM(amount), 0) FROM consultant_payments WHERE influencer_id = ?');
+    $st->execute([$influencerId]);
+    return (int) $st->fetchColumn();
+}
+
+/** ₹ paid so far to every consultant: [influencer_id => total] */
+function consultant_paid_totals(): array
+{
+    return array_map('intval', db()->query('SELECT influencer_id, SUM(amount) FROM consultant_payments GROUP BY influencer_id')->fetchAll(PDO::FETCH_KEY_PAIR));
+}
+
+/** read + check the payment form; returns [fields, error message or null] */
+function consultant_payment_input(array $in): array
+{
+    $amount = (int) preg_replace('/\D/', '', explode('.', (string) ($in['amount'] ?? ''))[0]);
+    $date = (string) ($in['paid_on'] ?? '');
+    $method = in_array($in['method'] ?? '', CONSULTANT_PAY_METHODS, true) ? (string) $in['method'] : '';
+    $f = ['amount' => $amount, 'paid_on' => $date, 'method' => $method,
+        'reference' => clean_str($in['reference'] ?? '', 100), 'note' => clean_str($in['note'] ?? '', 255)];
+    $d = DateTime::createFromFormat('!Y-m-d', $date);
+    if ($amount < 1 || $amount > 10000000) return [$f, 'Please enter the amount paid in whole rupees.'];
+    if (!$d || $d->format('Y-m-d') !== $date || $date > date('Y-m-d')) return [$f, 'Please enter a valid payment date (not in the future).'];
+    return [$f, null];
+}
+
 /** ₹ amount in Indian digit grouping: 115000 → ₹1,15,000 */
 function inr(int|float $n): string
 {

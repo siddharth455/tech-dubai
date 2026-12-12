@@ -9,8 +9,12 @@
  * Leads go to the ExtraaEdge CRM from the server. Admin panel: admin/.
  */
 require_once __DIR__ . '/lib/referral_capture.php'; // influencer ?ref= links (before any output)
+$cfg = require __DIR__ . '/config/config.php';
 $ver = fn($f) => filemtime(__DIR__ . '/' . $f);
 $program = isset($_GET['program']) ? preg_replace('/[^a-z]/', '', strtolower($_GET['program'])) : '';
+$atomCheckoutJs = (($cfg['payment_mode'] ?? '') === 'atom' && !empty($cfg['atom']['merch_id']) && !empty($cfg['atom']['aes_req_key']) && !empty($cfg['atom']['aes_res_key']))
+  ? (($cfg['atom']['env'] ?? 'prod') === 'uat' ? 'https://pgtest.atomtech.in/staticdata/ots/js/atomcheckout.js' : (string) ($cfg['atom']['checkout_js'] ?? 'https://psa.atomtech.in/staticdata/ots/js/atomcheckout.js'))
+  : '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -162,7 +166,10 @@ $program = isset($_GET['program']) ? preg_replace('/[^a-z]/', '', strtolower($_G
 
   <div class="ap-toast" id="apToast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/proctor.js?v=<?= $ver('assets/js/proctor.js') ?>"></script>
-  <script src="assets/js/application.js?v=<?= $ver('assets/js/application.js') ?>"></script>
+  <?php if ($atomCheckoutJs !== ''): ?>
+  <script defer src="<?= htmlspecialchars($atomCheckoutJs, ENT_QUOTES, 'UTF-8') ?>"></script>
+  <?php endif; ?>
+  <script defer src="assets/js/proctor.js?v=<?= $ver('assets/js/proctor.js') ?>"></script>
+  <script defer src="assets/js/application.js?v=<?= $ver('assets/js/application.js') ?>"></script>
 </body>
 </html>

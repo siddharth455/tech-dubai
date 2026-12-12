@@ -50,10 +50,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $st->execute([$me['id']]);
         $new = (string) ($_POST['new'] ?? '');
         if (!password_verify((string) ($_POST['current'] ?? ''), (string) $st->fetchColumn())) flash('Your current password is wrong.', 'err');
-        elseif (strlen($new) < 10) flash('New password must be at least 10 characters.', 'err');
+        elseif (strlen($new) < 10 || trim($new) === '') flash('New password must be at least 10 characters.', 'err');
         elseif ($new !== ($_POST['new2'] ?? '')) flash('The new passwords do not match.', 'err');
         else {
             db()->prepare('UPDATE admins SET password_hash = ? WHERE id = ?')->execute([password_hash($new, PASSWORD_DEFAULT), $me['id']]);
+            session_regenerate_id(true);
             log_activity(null, 'admin_password_changed', $me['username'], (int) $me['id']);
             flash('Password changed.');
         }

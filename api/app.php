@@ -15,6 +15,8 @@ require __DIR__ . '/../lib/payment.php';
 require __DIR__ . '/../lib/atom.php';
 
 header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header("Content-Security-Policy: default-src 'none'");
 header('Cache-Control: no-store');
 
 /** send the JSON reply and close the connection, then keep running $after (slow work like email) */
@@ -49,9 +51,14 @@ function input(): array
 {
     static $in = null;
     if ($in === null) {
-        $in = str_starts_with((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')
-            ? (json_decode(file_get_contents('php://input') ?: '', true) ?: [])
-            : $_POST;
+        if (str_starts_with((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')) {
+            if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 1048576) fail('Request payload too large', 413);
+            $raw = file_get_contents('php://input', false, null, 0, 1048577) ?: '';
+            if (strlen($raw) > 1048576) fail('Request payload too large', 413);
+            $in = json_decode($raw, true) ?: [];
+        } else {
+            $in = $_POST;
+        }
         if (!is_array($in)) $in = [];
     }
     return $in;
@@ -286,10 +293,58 @@ try {
             $d = require_step($row, 'fee');
             if (!empty($d['fee']['paid'])) user_out($row);
             if (cfg('payment_mode') !== 'demo') fail('Online payment is not available yet. Please contact admissions to pay the application fee.', 409);
-            $fee = ['paid' => true, 'amount' => cfg('app_fee'), 'txn' => 'DEMO' . strtoupper(bin2hex(random_bytes(4))), 'at' => date('c'), 'method' => 'Demo payment'];
+            $due = fee_due($row, 'fee');
+            $fee = ['paid' => true, 'amount' => $due, 'txn' => 'DEMO' . strtoupper(bin2hex(random_bytes(4))), 'at' => date('c'), 'method' => 'Demo payment'] + fee_discount_fields($row, (float) $due);
             $row = save_step((int) $row['id'], 'fee', $fee);
             log_activity((int) $row['id'], 'fee_paid', 'Demo payment ' . $fee['txn']);
             user_out($row);
+        }
+
+        /*
+         * Referral code on the payment page. Before the application fee is paid, a student can apply a
+         * consultant's referral code, switch to another code, or remove it. Once the fee is paid it is locked.
+         * The discount itself is whatever that consultant has chosen (app_fee_quote) — the application fee only.
+         */
+        case 'apply_code': {
+            $row = me_or_401();
+            $d = require_step($row, 'fee');
+            if (!empty($d['fee']['paid'])) fail('Your application fee is already paid.', 409);
+            if (!rate_limit('code:' . $row['id'], 10, 3600)) fail('Too many tries. Please wait a while and try again.', 429);
+            $code = cbc_ref_normalize(input()['code'] ?? '');
+            $inf = $code !== null ? influencer_by_code($code) : null;
+            if (!$inf) fail('This referral code is not valid. Please check it and try again.', 422);
+            $same = !empty($row['influencer_id']) && (int) $row['influencer_id'] === (int) $inf['id'];
+            if (!$same) {
+                $prev = (string) ($row['referral_code'] ?? '');
+                // a browser id so this student counts as one visitor of the consultant (see influencer_visitors)
+                $vid = preg_match('/^[a-f0-9]{32}$/', (string) ($_COOKIE['cbc_vid'] ?? '')) ? $_COOKIE['cbc_vid'] : bin2hex(random_bytes(16));
+                $st = db()->prepare('UPDATE applicants SET influencer_id = ?, referral_code = ?, referred_at = NOW(), ref_visitor = ? WHERE id = ?');
+                $st->execute([$inf['id'], $inf['code'], $vid, $row['id']]);
+                if (!empty($d['fee'])) save_step((int) $row['id'], 'fee', null); // clear any unpaid order for the old price
+                log_activity((int) $row['id'], 'referred', $prev !== ''
+                    ? 'Changed referral code at payment: ' . $prev . ' → ' . $inf['name'] . ' (' . $inf['code'] . ')'
+                    : 'Entered referral code at payment: ' . $inf['name'] . ' (' . $inf['code'] . ')');
+                $row = applicant_by_id((int) $row['id']);
+            }
+            $q = app_fee_quote($row);
+            out(['ok' => true, 'user' => client_view($row), 'message' => $q['discount']
+                ? 'Referral code ' . $inf['code'] . ' applied — ₹' . number_format($q['discount']) . ' off. You pay ₹' . number_format($q['due']) . '.'
+                : 'Referral code ' . $inf['code'] . ' added. This code does not include a discount right now.']);
+        }
+
+        case 'remove_code': {
+            $row = me_or_401();
+            $d = require_step($row, 'fee');
+            if (!empty($d['fee']['paid'])) fail('Your application fee is already paid.', 409);
+            if (!empty($row['influencer_id']) || !empty($row['referral_code'])) {
+                $prev = (string) ($row['referral_code'] ?? '');
+                db()->prepare('UPDATE applicants SET influencer_id = NULL, referral_code = NULL, referred_at = NULL, ref_visitor = NULL WHERE id = ?')
+                    ->execute([$row['id']]);
+                if (!empty($d['fee'])) save_step((int) $row['id'], 'fee', null); // clear any unpaid order for the old price
+                log_activity((int) $row['id'], 'referral_removed', 'Removed referral code at payment' . ($prev !== '' ? ': ' . $prev : ''));
+                $row = applicant_by_id((int) $row['id']);
+            }
+            out(['ok' => true, 'user' => client_view($row), 'message' => 'Referral code removed.']);
         }
 
         /* ------------------------------------------------ 8. registration fee (after an offer) */
@@ -542,7 +597,8 @@ try {
             $st->execute([(int) ($_GET['id'] ?? 0), $row['id']]);
             $p = $st->fetchColumn();
             $file = $p ? realpath(APP_ROOT . '/storage/' . $p) : false;
-            if (!$file || !str_starts_with($file, realpath(APP_ROOT . '/storage'))) { http_response_code(404); exit; }
+            $root = realpath(APP_ROOT . '/storage');
+            if (!$file || !$root || !str_starts_with($file, $root . DIRECTORY_SEPARATOR)) { http_response_code(404); exit; }
             header('Content-Type: image/jpeg');
             header('Content-Length: ' . filesize($file));
             header('Cache-Control: private, max-age=86400');

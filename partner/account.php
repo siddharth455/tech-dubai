@@ -11,6 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     elseif ($new !== ($_POST['new2'] ?? '')) flash('The new passwords do not match.', 'err');
     else {
         db()->prepare('UPDATE influencers SET password_hash = ? WHERE id = ?')->execute([password_hash($new, PASSWORD_DEFAULT), $me['id']]);
+        session_regenerate_id(true);
         flash('Password changed.');
     }
     redirect('account.php');

@@ -12,26 +12,40 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/lib/bootstrap.php';
+
 header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
 
 // Only accept POST — reject everything else early.
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
     exit;
 }
 
-// ---- DB config — move these to environment variables in production ----
-const DB_HOST = 'localhost';
-const DB_NAME = 'career_buddy_college';
-const DB_USER = 'your_db_user';
-const DB_PASS = 'your_db_password';
+$host = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]);
+$origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+if ($origin !== '' && strtolower((string) parse_url($origin, PHP_URL_HOST)) !== $host) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Forbidden.']);
+    exit;
+}
 
 function respond(bool $success, string $message, int $httpCode = 200): void
 {
     http_response_code($httpCode);
     echo json_encode(['success' => $success, 'message' => $message]);
     exit;
+}
+
+try {
+    if (!rate_limit('book-session:' . client_ip(), 5, 600)) {
+        respond(false, 'Too many requests. Please wait a few minutes and try again.', 429);
+    }
+} catch (Throwable $e) {
+    // Rate limit table unavailable — continue safely
 }
 
 // ---- Honeypot check: real users never fill this hidden field, bots often do ----
@@ -93,16 +107,7 @@ if (!empty($errors)) {
 
 // ---- Save to database ----
 try {
-    $pdo = new PDO(
-        'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-        DB_USER,
-        DB_PASS,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]
-    );
+    $pdo = db();
 
     $stmt = $pdo->prepare(
         'INSERT INTO mentor_bookings
@@ -131,8 +136,8 @@ try {
     // or a transactional email service (SendGrid, Postmark, etc.) instead.
 
     respond(true, 'Session requested! We will confirm by email within 24 hours.');
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     // Never leak $e->getMessage() to the client — log it server-side instead.
-    error_log('[book-session.php] DB error: ' . $e->getMessage());
+    app_log('[book-session.php] DB error: ' . $e->getMessage());
     respond(false, 'Something went wrong on our end. Please try again shortly.', 500);
 }

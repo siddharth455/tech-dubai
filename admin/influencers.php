@@ -58,6 +58,7 @@ $tot = influencer_stats(null);
 
 /* ---------- consultant payouts (MoU Annexure 1) ---------- */
 $earn = [];
+$paidBy = consultant_paid_totals(); // money already transferred, recorded by hand
 $pay = ['total' => 0, 'app' => 0, 'adm' => 0, 'upcoming' => 0, 'next_date' => null, 'next_amount' => 0, 'next_people' => 0];
 $calendar = []; // release date => ['amount', 'lines' => [...]]
 $today = date('Y-m-d');
@@ -115,7 +116,7 @@ page_start('Consultants', $me);
   <div class="cp-pagehead-actions"><a class="cp-btn" href="influencers.php?export=payouts">Download payouts (CSV)</a></div>
 </div>
 <section class="cp-kpis">
-  <div class="cp-kpi cp-kpi--hero"><small>Total earned by consultants</small><b><?= inr($pay['total']) ?></b><span><?= inr($pay['upcoming']) ?> still to be released</span></div>
+  <div class="cp-kpi cp-kpi--hero"><small>Total earned by consultants</small><b><?= inr($pay['total']) ?></b><span><?= inr($pay['upcoming']) ?> still to be released · <?= inr(array_sum($paidBy)) ?> paid so far</span></div>
   <div class="cp-kpi"><small>Application payouts</small><b><?= inr($pay['app']) ?></b><span><?= array_sum(array_map(fn($e) => $e['applications'], $earn)) ?> applications</span></div>
   <div class="cp-kpi"><small>Admission payouts</small><b><?= inr($pay['adm']) ?></b><span><?= array_sum(array_map(fn($e) => $e['admissions'], $earn)) ?> confirmed admissions</span></div>
   <div class="cp-kpi"><small>Next payout · <?= h(date('d M Y', strtotime($pay['next_date']))) ?></small><b><?= inr($pay['next_amount']) ?></b><span>application payouts to <?= (int) $pay['next_people'] ?> consultant<?= $pay['next_people'] === 1 ? '' : 's' ?></span></div>
@@ -125,15 +126,17 @@ page_start('Consultants', $me);
   <div class="cp-card cp-table-wrap" style="padding:0">
     <div class="cp-cardhead" style="padding:18px 20px 0"><h2>Earnings by consultant</h2></div>
     <table class="cp-table">
-      <thead><tr><th>Consultant</th><th class="cp-num">Applications</th><th class="cp-num">Admissions</th><th class="cp-num">Total earned</th><th class="cp-num">Still to release</th><th>Trip <small class="cp-muted">apps · adm.</small></th></tr></thead>
+      <thead><tr><th>Consultant</th><th class="cp-num">Applications</th><th class="cp-num">Admissions</th><th class="cp-num">Total earned</th><th class="cp-num">Paid</th><th class="cp-num">Balance due</th><th class="cp-num">Still to release</th><th>Trip <small class="cp-muted">apps · adm.</small></th></tr></thead>
       <tbody>
-      <?php if (!$rows): ?><tr><td colspan="6" class="cp-empty">No consultants yet.</td></tr><?php endif; ?>
-      <?php foreach ($rows as $r): $e = $earn[(int) $r['id']]; $t = $e['trip']; ?>
+      <?php if (!$rows): ?><tr><td colspan="8" class="cp-empty">No consultants yet.</td></tr><?php endif; ?>
+      <?php foreach ($rows as $r): $e = $earn[(int) $r['id']]; $t = $e['trip']; $pd = $paidBy[(int) $r['id']] ?? 0; $due = max(0, $e['total'] - $e['upcoming'] - $pd); ?>
         <tr data-href="influencer.php?id=<?= (int) $r['id'] ?>">
           <td><a href="influencer.php?id=<?= (int) $r['id'] ?>"><b><?= h($r['name']) ?></b></a> <small class="cp-muted"><?= h($r['code']) ?></small></td>
           <td class="cp-num"><?= inr($e['application_total']) ?><small class="cp-muted"><?= (int) $e['applications'] ?> × <?= inr(cfg('consultant.per_application')) ?></small></td>
           <td class="cp-num"><?= inr($e['admission_total']) ?><small class="cp-muted"><?= (int) $e['admissions'] ?> confirmed</small></td>
           <td class="cp-num"><b><?= inr($e['total']) ?></b></td>
+          <td class="cp-num"><?= $pd ? inr($pd) : '<span class="cp-dash">—</span>' ?></td>
+          <td class="cp-num"><?= $due ? '<b>' . inr($due) . '</b>' : '<span class="cp-dash">—</span>' ?></td>
           <td class="cp-num"><?= $e['upcoming'] ? inr($e['upcoming']) : '<span class="cp-dash">—</span>' ?></td>
           <td><?php if ($t['won']): ?><span class="cp-pill cp-pill--ok">🎉 Won</span><?php else: ?><small class="cp-muted" title="applications / admissions"><?= (int) $e['applications'] ?>/<?= (int) $t['applications'] ?> · <?= (int) $e['admissions'] ?>/<?= (int) $t['admissions'] ?></small><div class="cp-bar"><span style="width:<?= min($t['app_pct'], $t['adm_pct']) ?>%"></span></div><?php endif; ?></td>
         </tr>
